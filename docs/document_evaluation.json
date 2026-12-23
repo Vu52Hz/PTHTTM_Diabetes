@@ -1,0 +1,19 @@
+{
+  "pages": 146,
+  "extraction": {
+    "native_text": 139,
+    "tesseract_ocr": 7
+  },
+  "tables": 49,
+  "pages_with_tables": 36,
+  "segments": {
+    "review_required": 99,
+    "source_vietnamese": 150,
+    "untranslated": 73
+  },
+  "changed_segments": 0,
+  "warnings_in_changed_segments": 0,
+  "transcription_pages": 0,
+  "CER": null,
+  "WER": null
+}

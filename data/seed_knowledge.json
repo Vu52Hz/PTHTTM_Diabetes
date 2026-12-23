@@ -1,0 +1,111 @@
+[
+  {
+    "id": "ada_classification_2026",
+    "source_id": "ada_2026",
+    "title": "ADA Standards of Care 2026 — phân loại tiểu đường",
+    "source_name": "American Diabetes Association, Diabetes Care 2026",
+    "source_url": "https://diabetesjournals.org/care/article/49/Supplement_1/S27/163926/2-Diagnosis-and-Classification-of-Diab",
+    "text": "ADA phân loại bệnh tiểu đường thành type 1, type 2, các type đặc hiệu do nguyên nhân khác và tiểu đường thai kỳ. Phân biệt type có thể không rõ ràng tại thời điểm phát hiện bệnh; không một đặc điểm lâm sàng đơn lẻ nào đủ để xác nhận type 1. Các dấu hiệu có thể khiến bác sĩ xem xét type 1 gồm tuổi chẩn đoán trẻ hơn, BMI thấp hơn, sụt cân không chủ ý, nhiễm toan ceton và tăng đường huyết rất cao. BMI cao hơn, không sụt cân, không nhiễm toan ceton và tăng đường huyết ít nghiêm trọng hơn có thể gặp ở type 2 nhưng không tự xác nhận type. Cần tích hợp diễn biến, xét nghiệm và đánh giá chuyên môn.",
+    "topics": [
+      "phantype",
+      "type1",
+      "type2"
+    ]
+  },
+  {
+    "id": "ada_diagnosis_2026",
+    "source_id": "ada_2026",
+    "title": "ADA Standards of Care 2026 — xét nghiệm và xác nhận",
+    "source_name": "American Diabetes Association, Diabetes Care 2026",
+    "source_url": "https://diabetesjournals.org/care/article/49/Supplement_1/S27/163926/2-Diagnosis-and-Classification-of-Diab",
+    "text": "Với người không mang thai, ADA nêu các ngưỡng xét nghiệm thường dùng: HbA1c từ 6,5%; đường huyết đói từ 126 mg/dL sau ít nhất 8 giờ nhịn ăn; đường huyết 2 giờ sau nghiệm pháp dung nạp 75 g glucose từ 200 mg/dL; hoặc đường huyết bất kỳ từ 200 mg/dL khi có triệu chứng tăng đường huyết điển hình hay cơn tăng đường huyết. Khi không có tăng đường huyết rõ ràng, cần kết quả bất thường được xác nhận bằng xét nghiệm lặp lại hoặc xét nghiệm khác. Đây là tiêu chí xét nghiệm, không phải đầu ra của mô hình khảo sát.",
+    "topics": [
+      "xetnghiem",
+      "xacnhan"
+    ]
+  },
+  {
+    "id": "niddk_type_tests",
+    "source_id": "niddk_tests",
+    "title": "NIDDK — xét nghiệm hỗ trợ xác định type tiểu đường",
+    "source_name": "National Institute of Diabetes and Digestive and Kidney Diseases",
+    "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis",
+    "text": "Các xét nghiệm đường huyết có thể giúp xác nhận tiểu đường nhưng không tự xác định type 1, type 2 hay type đơn gen. Nhân viên y tế có thể xét nghiệm tự kháng thể để hỗ trợ đánh giá type 1. Xét nghiệm di truyền có thể giúp xác định nhiều dạng tiểu đường đơn gen. Kết quả cần được diễn giải cùng bối cảnh lâm sàng.",
+    "topics": [
+      "phantype",
+      "tukhangthe"
+    ]
+  },
+  {
+    "id": "niddk_prevention",
+    "source_id": "niddk_prevention",
+    "title": "NIDDK — phòng ngừa hoặc trì hoãn type 2",
+    "source_name": "National Institute of Diabetes and Digestive and Kidney Diseases",
+    "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-type-2-diabetes",
+    "text": "NIDDK nêu rằng một số người có thể giảm nguy cơ hoặc trì hoãn type 2 bằng hoạt động thể chất thường xuyên và lựa chọn thực phẩm lành mạnh. Chương trình phòng ngừa có thể hướng tới giảm một phần cân nặng ban đầu nếu phù hợp; người ít vận động nên bắt đầu từ từ và trao đổi với nhân viên y tế về hoạt động phù hợp. Đây là thông tin giáo dục chung, không phải kế hoạch điều trị cá nhân.",
+    "topics": [
+      "phongngua",
+      "type2"
+    ]
+  },
+  {
+    "id": "cdc_brfss_2015",
+    "source_id": "cdc_brfss_2015",
+    "title": "CDC BRFSS 2015 — nguồn và giới hạn dữ liệu khảo sát",
+    "source_name": "Centers for Disease Control and Prevention, BRFSS 2015",
+    "source_url": "https://www.cdc.gov/brfss/annual_data/annual_2015.html",
+    "text": "BRFSS 2015 là khảo sát sức khỏe qua điện thoại kết hợp người trả lời qua điện thoại cố định và di động tại các bang và vùng lãnh thổ của Hoa Kỳ. Bộ Kaggle được xử lý từ các chỉ số sức khỏe của BRFSS, gồm nhãn 0 không tiểu đường hoặc chỉ tiểu đường trong thai kỳ theo mã khảo sát, 1 tiền tiểu đường và 2 tiểu đường. Đây là dữ liệu khảo sát, không có nhãn type 1/type 2 hoặc đầy đủ xét nghiệm lâm sàng để huấn luyện mô hình phân type. Điểm mô hình phản ánh nhãn khảo sát và không nên diễn giải thành xác suất chẩn đoán cho cá nhân.",
+    "topics": [
+      "brfss"
+    ]
+  },
+  {
+    "id": "who_diabetes_basics_2026",
+    "source_id": "who_diabetes_basics",
+    "title": "WHO — thông tin tổng quan về bệnh tiểu đường",
+    "source_name": "World Health Organization (WHO)",
+    "source_url": "https://www.who.int/en/news-room/fact-sheets/detail/diabetes",
+    "text": "WHO mô tả tiểu đường là bệnh mạn tính xảy ra khi tuyến tụy không tạo đủ insulin hoặc cơ thể không sử dụng insulin hiệu quả. Đường huyết cao kéo dài có thể gây tổn thương mạch máu và thần kinh, ảnh hưởng đến tim, mắt, thận và các cơ quan khác. Các type thường gặp gồm type 1, type 2 và tiểu đường thai kỳ; triệu chứng có thể gồm khát nhiều, tiểu nhiều, mờ mắt, mệt mỏi hoặc sụt cân không chủ ý, nhưng một số trường hợp type 2 tiến triển chậm và khó nhận biết. WHO nêu hoạt động thể chất, chế độ ăn lành mạnh, duy trì cân nặng phù hợp và không hút thuốc là các biện pháp có thể giúp phòng ngừa hoặc trì hoãn type 2. Đây là thông tin giáo dục chung, không thay thế đánh giá y tế cá nhân.",
+    "topics": [
+      "tongquan",
+      "khainiem"
+    ]
+  },
+  {
+    "id": "cdc_diabetes_basics_2026",
+    "source_id": "cdc_diabetes_basics",
+    "title": "CDC — kiến thức cơ bản về bệnh tiểu đường",
+    "source_name": "Centers for Disease Control and Prevention (CDC)",
+    "source_url": "https://www.cdc.gov/diabetes/about/",
+    "text": "CDC giải thích rằng tiểu đường ảnh hưởng đến cách cơ thể chuyển thức ăn thành năng lượng: glucose đi vào máu và insulin giúp glucose vào tế bào. Bệnh xảy ra khi cơ thể không tạo đủ insulin hoặc không sử dụng insulin hiệu quả. CDC mô tả ba type chính là type 1, type 2 và tiểu đường thai kỳ. Type 1 thường liên quan phản ứng tự miễn làm cơ thể ngừng tạo insulin; type 2 thường phát triển qua thời gian và đôi khi không có triệu chứng dễ nhận thấy; tiểu đường thai kỳ xuất hiện trong thai kỳ. Tiền tiểu đường nghĩa là đường huyết cao hơn bình thường nhưng chưa đạt tiêu chí type 2, và có thể làm tăng nguy cơ type 2, bệnh tim và đột quỵ. Thay đổi lối sống có thể giúp phòng ngừa hoặc trì hoãn type 2. Các số liệu thống kê trên trang CDC chủ yếu áp dụng cho Hoa Kỳ, không nên suy rộng trực tiếp cho Việt Nam.",
+    "topics": [
+      "tongquan",
+      "khainiem"
+    ]
+  },
+  {
+    "id": "niddk_diabetes_symptoms_causes",
+    "source_id": "niddk_symptoms_causes",
+    "title": "NIDDK — triệu chứng và nguyên nhân của tiểu đường",
+    "source_name": "National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK/NIH)",
+    "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/symptoms-causes",
+    "text": "NIDDK liệt kê các triệu chứng thường gặp như tiểu nhiều, khát hoặc đói nhiều, mờ mắt, mệt mỏi, vết thương lâu lành và nhiễm trùng thường xuyên; một số người có thể không nhận thấy triệu chứng rõ ràng. Type 1 xảy ra khi hệ miễn dịch phá hủy tế bào beta của tuyến tụy tạo insulin. Type 2 liên quan đến tình trạng kháng insulin và việc cơ thể không tạo đủ insulin để cân bằng đường huyết. Tiểu đường thai kỳ có thể xảy ra khi cơ thể không đáp ứng được nhu cầu insulin tăng lên trong thai kỳ. Một số bệnh về gene, bệnh nội tiết, tổn thương tuyến tụy hoặc thuốc cũng có thể liên quan đến các dạng tiểu đường khác. Triệu chứng và yếu tố nguy cơ không đủ để tự xác định type; hãy trao đổi với nhân viên y tế về xét nghiệm phù hợp.",
+    "topics": [
+      "trieuchung",
+      "nguyenhan"
+    ]
+  },
+  {
+    "id": "cdc_type2_diabetes_2024",
+    "source_id": "cdc_type2_diabetes",
+    "title": "CDC — tiểu đường type 2, yếu tố nguy cơ và phòng ngừa",
+    "source_name": "Centers for Disease Control and Prevention (CDC)",
+    "source_url": "https://www.cdc.gov/diabetes/about/about-type-2-diabetes.html",
+    "text": "CDC cho biết type 2 thường liên quan đến tình trạng kháng insulin: tế bào không đáp ứng bình thường với insulin, và theo thời gian tuyến tụy có thể không tạo đủ insulin để giữ đường huyết ở mức bình thường. Triệu chứng có thể xuất hiện từ từ trong nhiều năm hoặc không dễ nhận ra. Các yếu tố nguy cơ được CDC nêu gồm tiền tiểu đường, thừa cân, tuổi từ 45 trở lên, người thân ruột thịt mắc type 2, ít hoạt động thể chất và tiền sử tiểu đường thai kỳ. Một số yếu tố nguy cơ của CDC phản ánh quần thể Hoa Kỳ và không nên áp dụng máy móc cho từng cá nhân ở Việt Nam. CDC nêu rằng thay đổi lối sống như ăn uống lành mạnh, hoạt động thể chất thường xuyên và giảm cân nếu thừa cân có thể giúp phòng ngừa hoặc trì hoãn type 2. Xét nghiệm máu và đánh giá của nhân viên y tế cần thiết để chẩn đoán.",
+    "topics": [
+      "type2",
+      "nguyco",
+      "phongngua"
+    ]
+  }
+]

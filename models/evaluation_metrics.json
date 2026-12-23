@@ -1,0 +1,45 @@
+{
+  "best_model": "HistGradientBoosting sqrt weights",
+  "selected_device": "cpu",
+  "validation_class_threshold_factors": {
+    "0": 1.0,
+    "1": 0.3,
+    "2": 0.8
+  },
+  "test_argmax": {
+    "macro_f1": 0.4517839136800488,
+    "balanced_accuracy": 0.4689000223842763,
+    "recall_0": 0.8850101388238965,
+    "recall_1": 0.0,
+    "recall_2": 0.5216899283289325,
+    "screening_roc_auc": 0.8224984795210479,
+    "screening_pr_auc": 0.4579347851620743
+  },
+  "test_validation_tuned": {
+    "macro_f1": 0.46207459422952435,
+    "balanced_accuracy": 0.4934888105061422,
+    "recall_0": 0.8286070815785369,
+    "recall_1": 0.1079136690647482,
+    "recall_2": 0.5439456808751415,
+    "screening_roc_auc": 0.8224984795210479,
+    "screening_pr_auc": 0.4579347851620743
+  },
+  "test_confusion_matrix_labels_0_1_2": [
+    [
+      26561,
+      1214,
+      4280
+    ],
+    [
+      353,
+      75,
+      267
+    ],
+    [
+      1954,
+      464,
+      2884
+    ]
+  ],
+  "selection_metric": "validation macro F1; test used once after selection"
+}

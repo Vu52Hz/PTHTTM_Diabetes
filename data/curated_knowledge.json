@@ -1,0 +1,545 @@
+[
+  {
+    "id": "edu_web_test_1",
+    "source_id": "edu_test",
+    "source_name": "NIDDK",
+    "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis",
+    "title": "HbA1c là gì? Có cần nhịn ăn?",
+    "text": "HbA1c (A1C) phản ánh đường huyết trung bình trong khoảng ba tháng gần đây. Kết quả thường ghi theo phần trăm. Riêng xét nghiệm này không yêu cầu nhịn ăn. Một số bệnh về máu hoặc giai đoạn thai kỳ có thể ảnh hưởng độ tin cậy.",
+    "topics": [
+      "hba1c",
+      "xetnghiem"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_test_2",
+    "source_id": "edu_test",
+    "source_name": "NIDDK",
+    "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis",
+    "title": "Đường huyết lúc đói và nghiệm pháp dung nạp glucose OGTT",
+    "text": "Glucose huyết tương lúc đói là kết quả đo sau khi nhịn ăn ít nhất 8 giờ. OGTT đánh giá cách cơ thể xử lý glucose sau khi uống dung dịch thử. Nhân viên y tế dùng quy trình và thời điểm lấy mẫu phù hợp với từng bối cảnh, đặc biệt khi mang thai.",
+    "topics": [
+      "ogtt",
+      "duonghuyet",
+      "xetnghiem"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_test_3",
+    "source_id": "edu_test",
+    "source_name": "NIDDK",
+    "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis",
+    "title": "Ngưỡng xét nghiệm tiền đái tháo đường",
+    "text": "Ở người không mang thai, bảng tham khảo của NIDDK nêu các khoảng tiền đái tháo đường gồm HbA1c 5,7–6,4%, glucose đói 100–125 mg/dL hoặc glucose sau 2 giờ OGTT 140–199 mg/dL. Cần bác sĩ xác nhận và giải thích kết quả.",
+    "topics": [
+      "hba1c",
+      "ogtt",
+      "tientieuduong"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_test_4",
+    "source_id": "edu_test",
+    "source_name": "NIDDK",
+    "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis",
+    "title": "Xét nghiệm tiểu đường thai kỳ",
+    "text": "Người mang thai chưa được chẩn đoán đái tháo đường trước đó thường được xét nghiệm tiểu đường thai kỳ vào tuần 24–28. Bác sĩ có thể chỉ định kiểm tra sớm hơn cho mục đích khác. Cần theo dõi sau sinh theo hẹn.",
+    "topics": [
+      "thaiky",
+      "xetnghiem"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_cp_5",
+    "source_id": "edu_cp",
+    "source_name": "MedlinePlus • National Library of Medicine",
+    "source_url": "https://medlineplus.gov/lab-tests/c-peptide-test/",
+    "title": "C-peptide là gì? Phân biệt type 1 và type 2",
+    "text": "C-peptide được giải phóng khi tuyến tụy tạo insulin. Xét nghiệm giúp ước lượng lượng insulin cơ thể tự sản xuất, kể cả ở người dùng insulin từ bên ngoài. Bác sĩ có thể kết hợp với dữ kiện khác khi chưa rõ type bệnh. Một kết quả đơn lẻ chưa đủ để tự kết luận.",
+    "topics": [
+      "cpeptide",
+      "type1",
+      "type2",
+      "insulin"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_feet_6",
+    "source_id": "edu_feet",
+    "source_name": "CDC",
+    "source_url": "https://www.cdc.gov/diabetes/diabetes-complications/diabetes-and-your-feet.html",
+    "title": "Cách chăm sóc bàn chân khi mắc tiểu đường",
+    "text": "Kiểm tra bàn chân mỗi ngày, kể cả lòng bàn chân. Có thể dùng gương để tìm vết xước, phồng rộp, đỏ hoặc sưng. Rửa chân bằng nước ấm và lau khô kỹ. Báo cho nhân viên y tế khi có tổn thương.",
+    "topics": [
+      "banchan",
+      "bienchung"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_dka_7",
+    "source_id": "edu_dka",
+    "source_name": "CDC",
+    "source_url": "https://www.cdc.gov/diabetes/about/diabetic-ketoacidosis.html",
+    "title": "Nhiễm toan ceton do đái tháo đường (DKA)",
+    "text": "Khi thiếu insulin, cơ thể có thể phân giải mỡ tạo ra ceton. Tích tụ quá nhiều ceton có thể gây nhiễm toan ceton. Dấu hiệu có thể gồm thở nhanh sâu hoặc hơi thở mùi trái cây. Nghi ngờ DKA cần được cấp cứu ngay.",
+    "topics": [
+      "dka",
+      "bienchung",
+      "insulin"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_plate_8",
+    "source_id": "edu_plate",
+    "source_name": "CDC",
+    "source_url": "https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html",
+    "title": "Tiểu đường nên ăn gì? Phương pháp đĩa ăn",
+    "text": "Một cách hình dung bữa ăn cân đối là dành nửa đĩa cho rau ít tinh bột, một phần tư cho thực phẩm giàu đạm nạc như cá hoặc đậu phụ và phần còn lại cho thực phẩm chứa carbohydrate. Khẩu phần cụ thể tùy từng người.",
+    "topics": [
+      "dinhduong"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_who_9",
+    "source_id": "edu_who",
+    "source_name": "WHO",
+    "source_url": "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+    "title": "Các biến chứng của đái tháo đường",
+    "text": "Bệnh có thể ảnh hưởng đến mắt, thận, tim, mạch máu và chi dưới. Biến chứng có thể gồm giảm thị lực, suy thận, nhồi máu cơ tim, đột quỵ và tổn thương chân. Khám định kỳ giúp phát hiện sớm biến chứng.",
+    "topics": [
+      "bienchung",
+      "than",
+      "mat",
+      "banchan"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_mody_10",
+    "source_id": "edu_mody",
+    "source_name": "NIDDK",
+    "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/monogenic-neonatal-mellitus-mody",
+    "title": "MODY và đái tháo đường đơn gen",
+    "text": "Một thay đổi ở một gen có thể gây dạng đái tháo đường đơn gen, trong đó có MODY và đái tháo đường sơ sinh. Một số trường hợp dễ nhầm với type 1 hoặc type 2. Xét nghiệm di truyền có thể giúp xác định nguyên nhân.",
+    "topics": [
+      "mody",
+      "phantype"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_cgm_11",
+    "source_id": "edu_cgm",
+    "source_name": "NIDDK",
+    "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/managing-diabetes/continuous-glucose-monitoring",
+    "title": "Máy đo đường huyết liên tục CGM",
+    "text": "CGM dùng cảm biến để ước tính glucose trong dịch giữa các tế bào. Thiết bị giúp quan sát xu hướng thay đổi theo thời gian. Cần theo hướng dẫn của loại thiết bị và nhóm chăm sóc khi đối chiếu với số đo máu đầu ngón tay.",
+    "topics": [
+      "cgm",
+      "duonghuyet"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_hypo_12",
+    "source_id": "edu_hypo",
+    "source_name": "NIDDK",
+    "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-problems/low-blood-glucose-hypoglycemia",
+    "title": "Hạ đường huyết nặng",
+    "text": "Người hạ đường huyết nặng có thể không tự xử trí được, co giật hoặc mất ý thức. Đây là tình huống cần trợ giúp cấp cứu ngay. Cần trao đổi trước với nhóm điều trị về kế hoạch xử trí phù hợp.",
+    "topics": [
+      "haduonghuyet"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_8",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 8,
+    "page_end": 8,
+    "title": "Insulin có vai trò gì?",
+    "text": "Glucose trong máu cung cấp năng lượng cho tế bào. Insulin giúp glucose đi từ máu vào tế bào. Khi insulin thiếu hoặc hoạt động kém hiệu quả, glucose có thể tích tụ trong máu.",
+    "topics": [
+      "insulin",
+      "duonghuyet"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_9",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 9,
+    "page_end": 9,
+    "title": "Tiền tiểu đường là gì?",
+    "text": "Tiền tiểu đường là tình trạng đường huyết cao hơn bình thường nhưng chưa đạt ngưỡng đái tháo đường. Có thể chưa nhận thấy thay đổi rõ ràng trong sinh hoạt.",
+    "topics": [
+      "tientieuduong"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_10",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 10,
+    "page_end": 10,
+    "title": "Đái tháo đường thai kỳ là gì?",
+    "text": "Đái tháo đường thai kỳ xuất hiện trong thời gian mang thai, khi mức glucose máu cao hơn mức phù hợp cho thai kỳ. Cần được đánh giá theo quy trình riêng dành cho thai phụ.",
+    "topics": [
+      "thaiky"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_12",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 12,
+    "page_end": 12,
+    "title": "Lợi ích của vận động và tập thể dục",
+    "text": "Hoạt động thể chất hỗ trợ kiểm soát đường huyết, huyết áp và cholesterol. Nên chọn mức vận động phù hợp với sức khỏe và khả năng hiện tại.",
+    "topics": [
+      "vandong"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_14",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 14,
+    "page_end": 14,
+    "title": "Bắt đầu đi bộ và tập luyện",
+    "text": "Có thể bắt đầu bằng những khoảng vận động ngắn rồi tăng dần theo tuần. Chia nhỏ thời gian đi bộ trong ngày giúp người mới tập dễ duy trì thói quen.",
+    "topics": [
+      "vandong"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_17",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 17,
+    "page_end": 17,
+    "title": "Chế độ ăn cho người đái tháo đường",
+    "text": "Nhu cầu dinh dưỡng và sinh hoạt của mỗi người khác nhau. Có thể lập kế hoạch bữa ăn với bác sĩ và chuyên gia dinh dưỡng để phù hợp với sở thích và mục tiêu sức khỏe.",
+    "topics": [
+      "dinhduong"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_19",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 19,
+    "page_end": 19,
+    "title": "Tinh bột và trái cây",
+    "text": "Trái cây, ngũ cốc và rau củ giàu tinh bột đều có thể đóng góp carbohydrate vào bữa ăn. Cần tính cả loại thực phẩm và khẩu phần khi lập kế hoạch ăn uống.",
+    "topics": [
+      "dinhduong"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_29",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 29,
+    "page_end": 29,
+    "title": "Theo dõi đường huyết tại nhà",
+    "text": "Thời điểm và số lần sử dụng máy đo đường huyết cần thống nhất với nhóm chăm sóc. Ghi lại kết quả giúp trao đổi về các thay đổi trong ngày.",
+    "topics": [
+      "duonghuyet"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_31",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 31,
+    "page_end": 31,
+    "title": "Nguyên nhân hạ đường huyết",
+    "text": "Bỏ bữa, ăn quá ít, vận động nhiều hơn thường lệ hoặc dùng quá nhiều thuốc hạ đường huyết đều có thể góp phần làm glucose máu giảm. Tình trạng này có thể xuất hiện đột ngột.",
+    "topics": [
+      "haduonghuyet"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_45",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 45,
+    "page_end": 45,
+    "title": "Phòng ngừa biến chứng và hút thuốc",
+    "text": "Bỏ hút thuốc là một trong những thay đổi lối sống giúp giảm nguy cơ biến chứng ở người mắc tiểu đường.",
+    "topics": [
+      "bienchung",
+      "phongngua",
+      "thuocla"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_46",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 46,
+    "page_end": 46,
+    "title": "Vì sao cần kiểm tra bàn chân?",
+    "text": "Tổn thương dây thần kinh do đường huyết cao kéo dài có thể khiến người bệnh khó nhận biết tổn thương bàn chân, dẫn đến nguy cơ nhiễm trùng.",
+    "topics": [
+      "banchan",
+      "thankinh"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_48",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 48,
+    "page_end": 48,
+    "title": "Biến chứng thần kinh",
+    "text": "Dây thần kinh truyền tín hiệu giữa não và các cơ quan. Đái tháo đường có thể làm tổn thương các dây thần kinh và ảnh hưởng cảm giác.",
+    "topics": [
+      "thankinh",
+      "bienchung"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_50",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 50,
+    "page_end": 50,
+    "title": "Biến chứng thận mạn tính",
+    "text": "Bệnh thận mạn liên quan đái tháo đường có thể tiến triển âm thầm, ít biểu hiện trong giai đoạn đầu. Cần theo dõi theo lịch hẹn của bác sĩ.",
+    "topics": [
+      "than",
+      "bienchung"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_0_55",
+    "source_id": "edu_0",
+    "source_name": "BMC_Diabetes_Handout_2024_vie.pdf",
+    "source_url": "",
+    "page_start": 55,
+    "page_end": 55,
+    "title": "Duy trì thay đổi lối sống",
+    "text": "Chia một mục tiêu lớn thành các việc nhỏ, cụ thể và có thể thực hiện ngay giúp dễ bắt đầu và theo dõi thay đổi trong sinh hoạt.",
+    "topics": [
+      "tinhthan",
+      "phongngua"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_1_11",
+    "source_id": "edu_1",
+    "source_name": "Cam nang benh dai thao duong-23-9-1707842227.pdf",
+    "source_url": "",
+    "page_start": 11,
+    "page_end": 11,
+    "title": "Lập thực đơn phù hợp thói quen gia đình",
+    "text": "Khi xây dựng chế độ ăn, cần cân nhắc sở thích, khả năng hấp thu và tập quán ăn uống của gia đình. Nên cùng người có chuyên môn điều chỉnh thực đơn.",
+    "topics": [
+      "dinhduong",
+      "buaangiadinh"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_1_16",
+    "source_id": "edu_1",
+    "source_name": "Cam nang benh dai thao duong-23-9-1707842227.pdf",
+    "source_url": "",
+    "page_start": 16,
+    "page_end": 16,
+    "title": "Vận động và độ nhạy insulin",
+    "text": "Luyện tập giúp cơ thể đáp ứng tốt hơn với insulin và hỗ trợ kiểm soát huyết áp. Kế hoạch vận động cần phối hợp với chế độ ăn và điều trị hiện có.",
+    "topics": [
+      "vandong",
+      "insulin"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_1_35",
+    "source_id": "edu_1",
+    "source_name": "Cam nang benh dai thao duong-23-9-1707842227.pdf",
+    "source_url": "",
+    "page_start": 35,
+    "page_end": 35,
+    "title": "Đái tháo đường và răng lợi",
+    "text": "Khô miệng và viêm răng lợi có thể gặp ở người mắc đái tháo đường. Vệ sinh răng miệng và khám răng định kỳ là một phần của chăm sóc lâu dài.",
+    "topics": [
+      "rangmieng",
+      "bienchung"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_1_44",
+    "source_id": "edu_1",
+    "source_name": "Cam nang benh dai thao duong-23-9-1707842227.pdf",
+    "source_url": "",
+    "page_start": 44,
+    "page_end": 44,
+    "title": "Lịch đo glucose máu",
+    "text": "Người bệnh và bác sĩ cần thống nhất lịch tự theo dõi glucose theo mục tiêu và tình trạng điều trị của từng người.",
+    "topics": [
+      "duonghuyet",
+      "lichdo"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_pdf_2_4",
+    "source_id": "edu_2",
+    "source_name": "diabetes_patient_education_materials.pdf",
+    "source_url": "",
+    "page_start": 4,
+    "page_end": 4,
+    "title": "Phân biệt tiểu đường type 1 và type 2",
+    "text": "Ở type 1, cơ thể thiếu insulin do mất khả năng sản xuất insulin. Ở type 2, cơ thể sử dụng insulin kém hiệu quả hoặc sản xuất không đủ. Việc phân loại cần đánh giá chuyên môn.",
+    "topics": [
+      "type1",
+      "type2",
+      "phantype",
+      "insulin"
+    ],
+    "translation_status": "vietnamese_summary"
+  },
+  {
+    "id": "edu_pdf_2_6",
+    "source_id": "edu_2",
+    "source_name": "diabetes_patient_education_materials.pdf",
+    "source_url": "",
+    "page_start": 6,
+    "page_end": 6,
+    "title": "Dụng cụ đo đường huyết tại nhà",
+    "text": "Đo glucose đầu ngón tay thường cần máy đo, que thử và kim lấy máu. Rửa tay bằng xà phòng và nước trước khi thao tác, làm theo hướng dẫn của thiết bị.",
+    "topics": [
+      "duonghuyet"
+    ],
+    "translation_status": "vietnamese_summary"
+  },
+  {
+    "id": "edu_pdf_2_15",
+    "source_id": "edu_2",
+    "source_name": "diabetes_patient_education_materials.pdf",
+    "source_url": "",
+    "page_start": 15,
+    "page_end": 15,
+    "title": "Carbohydrate có trong những thực phẩm nào?",
+    "text": "Carbohydrate có trong cơm, bánh mì, ngũ cốc, khoai, trái cây, sữa và bánh kẹo. Các nguồn này đều góp phần vào lượng glucose sau bữa ăn.",
+    "topics": [
+      "dinhduong"
+    ],
+    "translation_status": "vietnamese_summary"
+  },
+  {
+    "id": "edu_pdf_2_16",
+    "source_id": "edu_2",
+    "source_name": "diabetes_patient_education_materials.pdf",
+    "source_url": "",
+    "page_start": 16,
+    "page_end": 16,
+    "title": "Cách đọc nhãn dinh dưỡng",
+    "text": "Xem kích thước một khẩu phần trên nhãn, đối chiếu với lượng thực tế sẽ ăn rồi xem tổng carbohydrate mỗi khẩu phần. Đường và chất xơ đều được tính trong tổng này trên nhãn được tài liệu minh họa.",
+    "topics": [
+      "dinhduong"
+    ],
+    "translation_status": "vietnamese_summary"
+  },
+  {
+    "id": "edu_pdf_2_18",
+    "source_id": "edu_2",
+    "source_name": "diabetes_patient_education_materials.pdf",
+    "source_url": "",
+    "page_start": 18,
+    "page_end": 18,
+    "title": "Xét nghiệm A1C và đường huyết trung bình",
+    "text": "Xét nghiệm hemoglobin A1C cho biết mức glucose máu trung bình trong khoảng 2–3 tháng. Kết quả hiển thị theo phần trăm và giúp theo dõi kế hoạch điều trị.",
+    "topics": [
+      "hba1c",
+      "xetnghiem"
+    ],
+    "translation_status": "vietnamese_summary"
+  },
+  {
+    "id": "edu_pdf_2_19",
+    "source_id": "edu_2",
+    "source_name": "diabetes_patient_education_materials.pdf",
+    "source_url": "",
+    "page_start": 19,
+    "page_end": 19,
+    "title": "Theo dõi khi bị ốm",
+    "text": "Cảm cúm, nhiễm trùng, tổn thương hoặc căng thẳng có thể làm đường huyết khó kiểm soát hơn. Nên chuẩn bị kế hoạch theo dõi khi ốm với nhóm chăm sóc.",
+    "topics": [
+      "duonghuyet",
+      "khigapom"
+    ],
+    "translation_status": "vietnamese_summary"
+  },
+  {
+    "id": "edu_pdf_3_1",
+    "source_id": "edu_3",
+    "source_name": "Understanding_Diabetes_Mellitus_Causes_Symptoms_an.pdf",
+    "source_url": "",
+    "page_start": 1,
+    "page_end": 1,
+    "title": "Cơ chế tự miễn trong đái tháo đường type 1",
+    "text": "Ở type 1, hệ miễn dịch có thể phá hủy tế bào beta tại tuyến tụy, làm giảm khả năng tạo insulin. Đây là cơ chế bệnh sinh được mô tả trong bài tổng quan.",
+    "topics": [
+      "type1",
+      "insulin"
+    ],
+    "translation_status": "vietnamese_summary"
+  },
+  {
+    "id": "edu_pdf_3_4",
+    "source_id": "edu_3",
+    "source_name": "Understanding_Diabetes_Mellitus_Causes_Symptoms_an.pdf",
+    "source_url": "",
+    "page_start": 4,
+    "page_end": 4,
+    "title": "Biến chứng mạch máu và thận",
+    "text": "Tổn thương mạch máu có thể làm giảm lượng máu đến mô. Thận là một trong các cơ quan có thể bị ảnh hưởng khi bệnh tiến triển.",
+    "topics": [
+      "than",
+      "bienchung"
+    ],
+    "translation_status": "vietnamese_summary"
+  }
+]

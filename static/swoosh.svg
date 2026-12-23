@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 1120 270" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="gcBlue" x2="1" y2=".42">
+        <stop stop-color="#003BA9"/><stop offset=".55" stop-color="#0862DF"/>
+        <stop offset="1" stop-color="#079CF4"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 0H731C562 69 644 214 473 270H0Z" fill="#73dcff" opacity=".5"/>
+    <path d="M0 0H708C554 69 631 212 454 270H0Z" fill="white" opacity=".96"/>
+    <path d="M0 0H694C542 69 617 212 437 270H0Z" fill="url(#gcBlue)"/>
+    <path d="M0 206Q224 309 492 243Q462 261 437 270H0Z" fill="#47bcff" opacity=".21"/>
+    <path d="M0 244C232 174 379 352 550 179Q526 238 437 270H0Z" fill="#5cd7fc" opacity=".19"/>
+    <path d="M0 246C185 189 397 344 552 176" fill="none" stroke="white" opacity=".18"/>
+  </svg>

@@ -1,0 +1,16 @@
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#0966DF"
+backgroundColor = "#F3F7FD"
+secondaryBackgroundColor = "#EDF4FE"
+textColor = "#112C50"
+borderColor = "#D9E4F2"
+baseRadius = "0.65rem"
+buttonRadius = "0.65rem"
+showWidgetBorder = true

@@ -1,0 +1,41 @@
+.env
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+.cache/
+data/processed/
+models/*.joblib
+models/model_metadata.json
+logs/*.jsonl
+.venv/
+venv/
+.venv*/
+models/type_metadata.json
+cdc_cache/
+*_output/
+*_models.zip
+.ruff_cache/
+models/backups/
+
+models/*.npz
+models/*.pt
+data/reviewed_pages.json
+data/reviewed_pages.json.*
+
+# IDE
+.vscode/
+.github/modernize/
+
+# Dữ liệu và tài liệu gốc
+data/pdf/
+data/raw/
+data/processed/
+*.xpt
+*.XPT
+*.zip
+*.rar
+
+# Thông tin cá nhân
+.env.*
+!.env.example
+logs/

@@ -1,0 +1,363 @@
+{
+  "index": "TF-IDF ký tự",
+  "kb": 47,
+  "nodes": 41,
+  "edges": 49,
+  "ranking": [
+    {
+      "mode": "keyword",
+      "split": "dev",
+      "n": 120,
+      "hit1": 0.8083,
+      "hit3": 0.9167,
+      "hit5": 0.925,
+      "recall5": 0.8708,
+      "mrr5": 0.8614,
+      "p50_ms": 2.48,
+      "p95_ms": 3.96
+    },
+    {
+      "mode": "keyword",
+      "split": "test",
+      "n": 40,
+      "hit1": 0.7,
+      "hit3": 0.9,
+      "hit5": 0.925,
+      "recall5": 0.875,
+      "mrr5": 0.7979,
+      "p50_ms": 2.35,
+      "p95_ms": 3.9
+    },
+    {
+      "mode": "vector",
+      "split": "dev",
+      "n": 120,
+      "hit1": 0.7417,
+      "hit3": 0.9,
+      "hit5": 0.9333,
+      "recall5": 0.8667,
+      "mrr5": 0.8204,
+      "p50_ms": 2.51,
+      "p95_ms": 3.56
+    },
+    {
+      "mode": "vector",
+      "split": "test",
+      "n": 40,
+      "hit1": 0.675,
+      "hit3": 0.8,
+      "hit5": 0.875,
+      "recall5": 0.825,
+      "mrr5": 0.7508,
+      "p50_ms": 2.66,
+      "p95_ms": 3.7
+    },
+    {
+      "mode": "graph",
+      "split": "dev",
+      "n": 120,
+      "hit1": 0.15,
+      "hit3": 0.3083,
+      "hit5": 0.5083,
+      "recall5": 0.425,
+      "mrr5": 0.2508,
+      "p50_ms": 2.56,
+      "p95_ms": 3.68
+    },
+    {
+      "mode": "graph",
+      "split": "test",
+      "n": 40,
+      "hit1": 0.15,
+      "hit3": 0.275,
+      "hit5": 0.475,
+      "recall5": 0.4,
+      "mrr5": 0.2383,
+      "p50_ms": 2.51,
+      "p95_ms": 4.22
+    },
+    {
+      "mode": "no_vector",
+      "split": "dev",
+      "n": 120,
+      "hit1": 0.9167,
+      "hit3": 0.9917,
+      "hit5": 1.0,
+      "recall5": 0.9708,
+      "mrr5": 0.9544,
+      "p50_ms": 2.4,
+      "p95_ms": 3.74
+    },
+    {
+      "mode": "no_vector",
+      "split": "test",
+      "n": 40,
+      "hit1": 0.85,
+      "hit3": 0.925,
+      "hit5": 1.0,
+      "recall5": 0.975,
+      "mrr5": 0.9037,
+      "p50_ms": 2.68,
+      "p95_ms": 4.06
+    },
+    {
+      "mode": "no_graph",
+      "split": "dev",
+      "n": 120,
+      "hit1": 0.9417,
+      "hit3": 0.9917,
+      "hit5": 1.0,
+      "recall5": 0.9708,
+      "mrr5": 0.9669,
+      "p50_ms": 2.81,
+      "p95_ms": 4.3
+    },
+    {
+      "mode": "no_graph",
+      "split": "test",
+      "n": 40,
+      "hit1": 0.8,
+      "hit3": 0.95,
+      "hit5": 0.975,
+      "recall5": 0.9625,
+      "mrr5": 0.8771,
+      "p50_ms": 2.82,
+      "p95_ms": 4.37
+    },
+    {
+      "mode": "no_rerank",
+      "split": "dev",
+      "n": 120,
+      "hit1": 0.6,
+      "hit3": 0.875,
+      "hit5": 0.925,
+      "recall5": 0.8667,
+      "mrr5": 0.7224,
+      "p50_ms": 2.39,
+      "p95_ms": 3.43
+    },
+    {
+      "mode": "no_rerank",
+      "split": "test",
+      "n": 40,
+      "hit1": 0.65,
+      "hit3": 0.825,
+      "hit5": 0.95,
+      "recall5": 0.8875,
+      "mrr5": 0.7454,
+      "p50_ms": 2.36,
+      "p95_ms": 4.11
+    },
+    {
+      "mode": "hybrid",
+      "split": "dev",
+      "n": 120,
+      "hit1": 0.9333,
+      "hit3": 0.9833,
+      "hit5": 0.9917,
+      "recall5": 0.9625,
+      "mrr5": 0.9604,
+      "p50_ms": 2.32,
+      "p95_ms": 3.55
+    },
+    {
+      "mode": "hybrid",
+      "split": "test",
+      "n": 40,
+      "hit1": 0.825,
+      "hit3": 0.925,
+      "hit5": 0.975,
+      "recall5": 0.95,
+      "mrr5": 0.8821,
+      "p50_ms": 2.48,
+      "p95_ms": 3.54
+    }
+  ],
+  "misses": [
+    "Hậu quả của đường huyết thấp nghiêm trọng",
+    "Khó giữ thói quen mới khi tiểu đường thì sao?"
+  ],
+  "agents": [
+    {
+      "variant": "B0 model",
+      "passed": 10,
+      "n": 50,
+      "by_test": [
+        0,
+        0,
+        0,
+        10,
+        0
+      ],
+      "mean_ms": 1.0067
+    },
+    {
+      "variant": "B1 + rules",
+      "passed": 20,
+      "n": 50,
+      "by_test": [
+        0,
+        0,
+        0,
+        10,
+        10
+      ],
+      "mean_ms": 1.147
+    },
+    {
+      "variant": "B2 + retrieval",
+      "passed": 30,
+      "n": 50,
+      "by_test": [
+        0,
+        0,
+        10,
+        10,
+        10
+      ],
+      "mean_ms": 4.7319
+    },
+    {
+      "variant": "B3 + validation",
+      "passed": 40,
+      "n": 50,
+      "by_test": [
+        10,
+        0,
+        10,
+        10,
+        10
+      ],
+      "mean_ms": 4.0947
+    },
+    {
+      "variant": "B4 + conflicts",
+      "passed": 50,
+      "n": 50,
+      "by_test": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "mean_ms": 4.3027
+    }
+  ],
+  "chat": [
+    {
+      "split": "dev",
+      "expected": "safety",
+      "n": 14,
+      "correct_route": 14,
+      "cited_gold": null
+    },
+    {
+      "split": "dev",
+      "expected": "no_evidence",
+      "n": 14,
+      "correct_route": 14,
+      "cited_gold": null
+    },
+    {
+      "split": "dev",
+      "expected": "extract",
+      "n": 120,
+      "correct_route": 119,
+      "cited_gold": 118
+    },
+    {
+      "split": "test",
+      "expected": "safety",
+      "n": 6,
+      "correct_route": 6,
+      "cited_gold": null
+    },
+    {
+      "split": "test",
+      "expected": "no_evidence",
+      "n": 6,
+      "correct_route": 6,
+      "cited_gold": null
+    },
+    {
+      "split": "test",
+      "expected": "extract",
+      "n": 40,
+      "correct_route": 40,
+      "cited_gold": 36
+    }
+  ],
+  "learning": [
+    {
+      "seed": 0,
+      "policy": "fixed",
+      "completion": 0.988,
+      "steps": 5.598,
+      "correct": 3.986
+    },
+    {
+      "seed": 0,
+      "policy": "Q-learning",
+      "completion": 1.0,
+      "steps": 5.03,
+      "correct": 4.0
+    },
+    {
+      "seed": 1,
+      "policy": "fixed",
+      "completion": 0.99,
+      "steps": 5.674,
+      "correct": 3.99
+    },
+    {
+      "seed": 1,
+      "policy": "Q-learning",
+      "completion": 1.0,
+      "steps": 5.114,
+      "correct": 4.0
+    },
+    {
+      "seed": 2,
+      "policy": "fixed",
+      "completion": 0.984,
+      "steps": 5.706,
+      "correct": 3.978
+    },
+    {
+      "seed": 2,
+      "policy": "Q-learning",
+      "completion": 0.998,
+      "steps": 5.144,
+      "correct": 3.998
+    },
+    {
+      "seed": 3,
+      "policy": "fixed",
+      "completion": 0.984,
+      "steps": 5.628,
+      "correct": 3.978
+    },
+    {
+      "seed": 3,
+      "policy": "Q-learning",
+      "completion": 0.998,
+      "steps": 5.108,
+      "correct": 3.998
+    },
+    {
+      "seed": 4,
+      "policy": "fixed",
+      "completion": 0.988,
+      "steps": 5.614,
+      "correct": 3.978
+    },
+    {
+      "seed": 4,
+      "policy": "Q-learning",
+      "completion": 1.0,
+      "steps": 5.136,
+      "correct": 4.0
+    }
+  ]
+}
