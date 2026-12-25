@@ -1,4 +1,4 @@
-"""Inference for the folded PyTorch MLPs exported by the two Colab notebooks."""
+"""Inference for the folded PyTorch MLPs exported by the Colab notebooks."""
 
 import hashlib
 from functools import lru_cache
@@ -6,13 +6,15 @@ from pathlib import Path
 
 import numpy as np
 
+from .schema import TASKS
+
 
 class PortableMLP:
     def __init__(self, path: Path, meta):
         spec = meta["dl"]
         if spec["format"] != "folded_relu_v1":
             raise ValueError("Phiên bản mạng chưa hỗ trợ.")
-        self.classes_ = np.array([0, 1, 2] if meta["task"] == "brfss" else [1, 2])
+        self.classes_ = np.array(TASKS[meta["task"]].classes)
         dims = [len(meta["feature_columns"]), *spec["layers"], len(self.classes_)]
         self.temperature = float(spec["temperature"])
         if not (0 < self.temperature <= 100) or not 3 <= len(dims) <= 10:
@@ -51,7 +53,7 @@ class PortableMLP:
         return probs / probs.sum(axis=1, keepdims=True)
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=6)
 def _load(path, modified, raw):
     import json
 
@@ -61,7 +63,7 @@ def _load(path, modified, raw):
 def neural_bundle(model_path, meta):
     if "dl" not in meta:
         raise ValueError("Chưa cài gói ML + DL từ Colab.")
-    path = Path(model_path).with_name("diabetes_dl.npz" if meta["task"] == "brfss" else "type_dl.npz")
+    path = Path(model_path).with_name(TASKS[meta["task"]].stem + "_dl.npz")
     import json
 
     model = _load(path, path.stat().st_mtime_ns, json.dumps(meta, sort_keys=True))

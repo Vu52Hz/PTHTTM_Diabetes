@@ -4,6 +4,7 @@ import hmac
 import json
 import os
 from collections import deque
+from dataclasses import asdict
 
 import pandas as pd
 import streamlit as st
@@ -12,12 +13,32 @@ from . import config
 from .interface import section
 from .knowledge import review
 from .knowledge.graph import NODES, RELATIONS, edges, format_edge, neighborhood
-from .learning import QUESTIONS, choose, learn, transition
+from .learning import ACTIONS, QUESTIONS, allowed, choose, learn, transition
+from .prediction.experiments import NAMES
+from .prediction.schema import TASKS, model_paths
 
 
 def trace_view(result):
     with st.expander(f"Nhật ký xử lý · {result['elapsed_ms']:.0f} ms"):
         st.caption("Mã yêu cầu " + result["request_id"])
+        if steps := result.get("policy_steps"):
+            st.markdown("**Quyết định điều phối**")
+            st.caption(
+                "Q-learning chọn trong các hành động hợp lệ. mandatory là bước bắt buộc, rules là luật dự phòng."
+            )
+            st.dataframe(
+                [
+                    {
+                        "Bước": i,
+                        "Hành động": s["action"],
+                        "Chính sách": s["policy"],
+                        "Lượt tùy chọn còn lại": s["budget"],
+                        "Được phép": ", ".join(s["allowed"]),
+                    }
+                    for i, s in enumerate(steps, 1)
+                ],
+                hide_index=True,
+            )
         frame = pd.DataFrame(result["trace"])
         st.dataframe(
             frame[["agent", "task", "status", "execution_time_ms", "model_version", "error"]],
@@ -45,6 +66,26 @@ def comparisons(result):
                 )
         if rows:
             st.markdown("**So sánh " + name.upper() + "**")
+            st.dataframe(rows, hide_index=True)
+
+
+def experiment_results(result):
+    for task, variants in result.get("experiments", {}).items():
+        if not variants:
+            continue
+        with st.expander(f"{task.upper()} · So sánh thêm {len(variants)} mô hình nghiên cứu"):
+            st.caption(
+                "Mỗi hàng dùng hệ số chọn nhãn của mô hình đó trên validation. "
+                "Các điểm này chỉ để đối chiếu và không dùng để đưa ra lời khuyên."
+            )
+            rows = [
+                {
+                    "Mô hình": item["model_name"],
+                    "Nhãn thử nghiệm": item["predicted_label"],
+                    **{f"Nhóm {i}": f"{score:.1%}" for i, score in item["class_probabilities"].items()},
+                }
+                for item in variants.values()
+            ]
             st.dataframe(rows, hide_index=True)
 
 
@@ -88,33 +129,73 @@ def graph_view(kb):
                 st.link_button("Đọc tài liệu", d["source_url"])
 
 
-def performance():
-    section("chart", "Kết quả trên năm kiểm tra")
-    task = st.radio("Bài toán", ["BRFSS", "NHIS"], horizontal=True)
-    stem = "diabetes" if task == "BRFSS" else "type"
-    path = (config.MODEL_PATH if stem == "diabetes" else config.TYPE_MODEL_PATH).with_name(
-        stem + "_evaluation.json"
+def nhanes_age_recall(groups):
+    # The export gives one row per age. Sum true positives and denominators, not rates.
+    ages = groups.loc[groups["variable"] == "Age"].copy()
+    ages["Tuổi"] = pd.cut(
+        pd.to_numeric(ages["group"]), [19, 39, 59, 120], labels=["20–39", "40–59", "60+"]
     )
+    ages["hits"] = (ages.n_1 * ages.recall_1).round()
+    counts = ages.groupby(["family", "Tuổi"], observed=True)[["hits", "n_1"]].sum()
+    recall = (counts.hits / counts.n_1.where(counts.n_1 > 0)).unstack().rename(index=NAMES)
+    recall.columns = recall.columns.astype(str)
+    return recall
+
+
+def performance():
+    section("chart", "Kết quả trên tập kiểm tra")
+    task = st.radio("Bài toán", ["BRFSS", "NHIS", "NHANES"], horizontal=True, key="model_task")
+    spec = TASKS[task.lower()]
+    stem = spec.stem
+    path = model_paths()[task.lower()][0].with_name(stem + "_evaluation.json")
     if not path.exists():
         st.info("Cài gói từ Colab để xem báo cáo.")
         return
     report = review.read(path)
-    st.caption(
-        f"Năm {report['test_year']} · {report['rows']:,} mẫu · ML được chọn trên validation · {report['winner']}"
+    period = (
+        "08/2021–08/2023" if task == "NHANES" and report["test_year"] == 2021 else report["test_year"]
     )
+    st.caption(f"{period} · {report['rows']:,} mẫu · ML được chọn trên validation · {report['winner']}")
     rows = {"ML mặc định": report["test_argmax"], "ML hiệu chỉnh": report["test_validation_tuned"]}
     for family, entry in report.get("families", {}).items():
         if family.lower() != "ml":
-            rows[family.upper()] = entry["scores"]
+            rows[NAMES.get(family, family.upper())] = entry["scores"]
     frame = pd.DataFrame(rows).T
     selected = frame[["macro_f1", "balanced_acc", "recall_1", "precision_1"]]
     st.bar_chart(selected.T, stack=False)
     st.dataframe(frame.round(4))
-    st.caption(
-        "Nhóm 1 tương ứng với "
-        + ("tiền đái tháo đường tự khai." if task == "BRFSS" else "type 1 tự khai.")
-        + " Mẫu từ Hoa Kỳ, chưa thẩm định trên người Việt."
-    )
+    meaning = {
+        "BRFSS": "tiền đái tháo đường tự khai",
+        "NHIS": "type 1 tự khai",
+        "NHANES": "HbA1c ≥ 5,7%",
+    }
+    st.caption(f"Nhóm 1 tương ứng với {meaning[task]}. Mẫu từ Hoa Kỳ, chưa thẩm định trên người Việt.")
+    matrices = {
+        NAMES.get(k, k.upper()): v["confusion_matrix"]
+        for k, v in report.get("families", {}).items()
+        if "confusion_matrix" in v
+    }
+    if matrices:
+        chosen = st.selectbox("Ma trận nhầm lẫn", list(matrices), key="matrix_" + stem)
+        st.dataframe(
+            pd.DataFrame(
+                matrices[chosen],
+                index=[f"Thực tế {k}" for k in spec.classes],
+                columns=[f"Dự đoán {k}" for k in spec.classes],
+            )
+        )
+    groups_file = path.with_name(stem + "_subgroups.csv")
+    if task == "NHANES" and groups_file.exists():
+        st.markdown("**Tỷ lệ nhận diện đúng nhóm HbA1c ≥ 5,7% theo tuổi**")
+        recall = nhanes_age_recall(pd.read_csv(groups_file))
+        st.dataframe(
+            recall.rename(index={"ml": "ML", "dl": "DL"}).map(
+                lambda n: f"{n:.1%}" if pd.notna(n) else "—"
+            )
+        )
+        st.caption(
+            "Xem riêng nhóm 20–39 tuổi. Điểm tổng thể có thể che khuất những trường hợp bị bỏ sót."
+        )
     if not report.get("families"):
         st.info(
             "Gói đang cài chỉ có ML. Hãy chạy notebook mới để so sánh với DL trên cùng năm kiểm tra."
@@ -189,7 +270,7 @@ def monitoring():
 def quiz(report):
     section("book", "Thực hành đọc kết quả")
     st.caption(
-        "Mô phỏng Q-learning chọn thứ tự câu hỏi dựa trên các câu bạn đã trả lời đúng. Bài tập độc lập với hồ sơ sức khỏe."
+        "Bảng Q dùng chung với bộ điều phối. Trong bài tập tự chọn, chỉ các câu chưa trả lời đúng mới được phép xuất hiện."
     )
     state = st.session_state
     mask = state.get("quiz_mask", 0)
@@ -213,18 +294,67 @@ def quiz(report):
             state.quiz_mask = 0
             state.feedback = ""
             st.rerun()
-    if report:
-        with st.expander("Thí nghiệm chọn câu hỏi"):
-            st.caption(
-                "5 hạt giống, mỗi hạt mô phỏng 500 lượt học cho từng chiến lược. Xác suất đúng được giả định, chưa có dữ liệu người học thật."
-            )
-            st.bar_chart(
-                pd.DataFrame(report["learning"]).pivot(
-                    index="seed", columns="policy", values="completion"
-                ),
-                stack=False,
-            )
-            st.dataframe(report["learning"], hide_index=True)
+    policy_report(report)
+
+
+def policy_report(report):
+    rows = report.get("learning", []) if report else []
+    if not rows or "phase" not in rows[0]:
+        st.info("Chạy python -m scripts.evaluate_policy để so sánh các chính sách.")
+        return
+    st.markdown("### Điều phối bằng Q-learning")
+    phase = st.radio(
+        "Giai đoạn",
+        ["assessment", "quiz"],
+        horizontal=True,
+        format_func=lambda v: "Đánh giá hồ sơ" if v == "assessment" else "Ôn tập",
+    )
+    data = [r for r in rows if r["phase"] == phase]
+    frame = pd.DataFrame(data)
+    means = frame.groupby("policy")[["completion", "steps", "reward", "fallback"]].mean()
+    st.caption(
+        "5 seed × 500 lượt mô phỏng cho mỗi chính sách. Các giả định về phản hồi và phần thưởng do người thiết kế đặt."
+    )
+    st.caption(
+        "Hoàn thành khi có nguồn đã đối chiếu và đã đề nghị bổ sung nếu cần rà soát và thiếu thông tin."
+        if phase == "assessment"
+        else "Hoàn thành khi trả lời đúng cả bốn câu trong tối đa 10 lượt mô phỏng."
+    )
+    st.bar_chart(means.reward, color="#1371c5")
+    st.dataframe(
+        means.rename(
+            columns={
+                "reward": "Thưởng",
+                "steps": "Số bước",
+                "completion": "Hoàn thành",
+                "fallback": "Bước dùng luật dự phòng",
+            }
+        ).round(4)
+    )
+    with st.expander("Hành động và đường học"):
+        frequencies = pd.DataFrame(
+            {r["seed"]: r["actions"] for r in data if r["policy"] == "Q-learning"}
+        ).mean(axis=1)
+        st.caption("Số lần chọn trung bình trong một lượt mô phỏng")
+        st.bar_chart(frequencies[frequencies > 0], horizontal=True)
+        st.caption("Thưởng trung bình mỗi 100 lượt huấn luyện chung hai giai đoạn")
+        st.line_chart(pd.DataFrame({str(r["seed"]): r["curve"] for r in rows if "curve" in r}))
+        st.caption("Giá trị Q theo trạng thái đã gặp, seed 42. Ô trống là hành động bị khóa.")
+        states = [(k, v) for k, v in learn().items() if (k.quiz >= 0) == (phase == "quiz")]
+        values = pd.DataFrame([{ACTIONS[a]: v[a] for a in allowed(k)} for k, v in states])
+
+        def color(value):
+            if pd.isna(value):
+                return ""
+            alpha = min(0.64, abs(value) / 6)
+            rgb = "19,113,197" if value >= 0 else "215,101,48"
+            return f"background-color:rgba({rgb},{alpha:.2f})"
+
+        st.dataframe(values.style.map(color).format(precision=3, na_rep=""))
+        idx = st.number_input(
+            "Xem trạng thái theo số dòng", 0, len(states) - 1, 0, key="q_state_" + phase
+        )
+        st.json(asdict(states[idx][0]))
 
 
 def editor():

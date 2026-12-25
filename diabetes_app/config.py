@@ -109,3 +109,6 @@ CLASS_LABELS = {
 TYPE_MODEL_PATH = project_path(os.getenv("TYPE_MODEL_PATH"), "models/type_model.joblib")
 TYPE_METADATA_PATH = project_path(os.getenv("TYPE_METADATA_PATH"), "models/type_metadata.json")
 TYPE_FEATURES = ["AgeYears", "AgeAtDiagnosis", "BMIGroup", "Sex", "HighBP", "HighChol"]
+NHANES_MODEL_PATH = project_path(os.getenv("NHANES_MODEL_PATH"), "models/nhanes_model.joblib")
+NHANES_METADATA_PATH = project_path(os.getenv("NHANES_METADATA_PATH"), "models/nhanes_metadata.json")
+NHANES_FEATURES = ["Age", "Sex", "BMI", "Waist", "Smoker", "HighBP", "HDL", "Cholesterol"]

@@ -16,6 +16,7 @@ from threadpoolctl import threadpool_limits
 
 from .. import config
 from .neural import neural_bundle
+from .schema import TASKS
 
 MODEL_PATH, MODEL_METADATA_PATH = config.MODEL_PATH, config.MODEL_METADATA_PATH
 
@@ -48,21 +49,10 @@ def _bundle(path, meta_path, task):
         raise RuntimeError(
             f"Model cần scikit-learn {version}, đang dùng {sklearn.__version__}. Hãy chạy bằng .venv312."
         )
+    TASKS[task].validate(meta)
     cols = meta["feature_columns"]
-    if task == "nhis":
-        valid = cols == config.TYPE_FEATURES and meta.get("target_column") == "DIBTYPE_A"
-    else:
-        valid = (
-            bool(cols)
-            and set(cols) <= set(config.MODEL_FEATURES)
-            and meta.get("target_column") == "Diabetes_012"
-        )
-    if not valid or len(cols) != len(set(cols)):
-        raise ValueError("Schema đầu vào không tương thích.")
     model = _load_model(path, path.stat().st_mtime_ns, meta.get("model_sha256", ""))
-    if list(model.feature_names_in_) != cols or list(model.classes_) != (
-        [1, 2] if task == "nhis" else [0, 1, 2]
-    ):
+    if list(model.feature_names_in_) != cols or tuple(model.classes_) != TASKS[task].classes:
         raise ValueError("Nhãn hoặc thứ tự biến của model khác metadata.")
     return model, meta
 
@@ -75,6 +65,7 @@ def get_family(path, meta_path, task, family):
     meta = load_metadata(meta_path)
     if meta.get("task") != task:
         raise ValueError("Sai loại mô hình.")
+    TASKS[task].validate(meta)
     return neural_bundle(path, meta)
 
 
@@ -126,7 +117,7 @@ def predict_health_category(
     return result
 
 
-def predict_diabetes_type(features, info, family="ml"):
+def type_features(features, info):
     # Keep type inference separate from population screening. Never override a known type.
     if not info.get("request_type_model"):
         return None
@@ -144,7 +135,7 @@ def predict_diabetes_type(features, info, family="ml"):
         raise ValueError("Cần tuổi hiện tại và tuổi chẩn đoán hợp lệ để chạy NHIS.")
     if int(features["Age"]) != min(13, 1 if age < 25 else 2 + (age - 25) // 5):
         raise ValueError("Tuổi hiện tại không khớp nhóm tuổi khảo sát.")
-    row = dict(
+    return dict(
         AgeYears=min(85, age),
         AgeAtDiagnosis=min(85, onset),
         BMIGroup=1 + sum(float(features["BMI"]) >= k for k in (18.5, 25, 30)),
@@ -152,7 +143,56 @@ def predict_diabetes_type(features, info, family="ml"):
         HighBP=features["HighBP"],
         HighChol=features["HighChol"],
     )
+
+
+def predict_diabetes_type(features, info, family="ml"):
+    row = type_features(features, info)
+    if row is None:
+        return None
     return _predict(row, config.TYPE_MODEL_PATH, config.TYPE_METADATA_PATH, "nhis", family)
+
+
+def nhanes_features(features, clinical, info):
+    """Map the questionnaire to the 8 columns of notebook 03, never the measured target."""
+    if not info.get("request_nhanes_model"):
+        return None
+    if clinical.get("a1c_percent") is not None:
+        raise ValueError("Đã có HbA1c đo được. Hệ thống ưu tiên đối chiếu xét nghiệm và bỏ qua NHANES.")
+    if clinical.get("pregnant") is not False:
+        raise ValueError("NHANES chỉ chạy khi xác nhận hiện không mang thai.")
+    if (
+        info.get("already_diagnosed") is not False
+        or info.get("known_diabetes_type", "Chưa rõ") != "Chưa rõ"
+        or info.get("age_at_diagnosis") is not None
+        or info.get("bmi_at_diagnosis") is not None
+        or info.get("diagnosed_during_pregnancy") is True
+        or info.get("request_type_model")
+    ):
+        raise ValueError("NHANES cần xác nhận chưa được chẩn đoán đái tháo đường và không chọn NHIS.")
+    age = info.get("age_years")
+    if type(age) is not int or not 20 <= age <= 120:
+        raise ValueError("NHANES yêu cầu tuổi hiện tại từ 20 trở lên.")
+    if features.get("Age") != min(13, 1 if age < 25 else 2 + (age - 25) // 5):
+        raise ValueError("Tuổi hiện tại không khớp nhóm tuổi khảo sát.")
+    waist, hdl, total = (clinical.get(k) for k in ("waist_cm", "hdl_mg_dl", "total_cholesterol_mg_dl"))
+    if any(v is None or not np.isfinite(v) or v <= 0 for v in (waist, hdl, total)):
+        raise ValueError("NHANES cần vòng eo (cm), HDL và cholesterol toàn phần (mg/dL).")
+    if hdl > total:
+        raise ValueError("Kiểm tra lại số đo và đơn vị. HDL đang lớn hơn cholesterol toàn phần.")
+    return {
+        "Age": min(age, 80),
+        "Sex": features["Sex"],
+        "BMI": features["BMI"],
+        "Waist": waist,
+        "Smoker": features["Smoker"],
+        "HighBP": features["HighBP"],
+        "HDL": hdl,
+        "Cholesterol": total,
+    }
+
+
+def predict_nhanes(row, family="ml"):
+    return _predict(row, config.NHANES_MODEL_PATH, config.NHANES_METADATA_PATH, "nhanes", family)
 
 
 def explain_screening(features, permutations=32, family="ml"):

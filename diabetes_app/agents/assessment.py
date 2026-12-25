@@ -8,7 +8,12 @@ from typing import Any
 
 from .. import config
 from ..config import MODEL_FEATURES
-from ..prediction.model_service import load_metadata, predict_health_category
+from ..prediction.model_service import (
+    load_metadata,
+    nhanes_features,
+    predict_health_category,
+    predict_nhanes,
+)
 
 
 class PatientDataAgent:
@@ -58,6 +63,8 @@ class PatientDataAgent:
                 errors.append("Tuổi hiện tại không khớp nhóm tuổi.")
         if h.request_type_model and "HighChol" not in features:
             errors.append("NHIS yêu cầu thông tin cholesterol.")
+        if h.request_nhanes_model and not {"Sex", "BMI", "Smoker", "HighBP", "Age"} <= features.keys():
+            errors.append("NHANES cần nhóm tuổi, giới tính, BMI, hút thuốc và tăng huyết áp.")
         return errors
 
     def validate(self, features: dict[str, Any]) -> list[str]:
@@ -102,6 +109,21 @@ class DiabetesPredictionAgent:
         return predict_health_category(features, family=family)
 
 
+class NhanesAgent:
+    """Research only. A measured HbA1c takes precedence over a projected class."""
+
+    @staticmethod
+    def prepare(features, clinical, info):
+        try:
+            return nhanes_features(features, clinical, info), None
+        except ValueError as exc:
+            return None, str(exc)
+
+    @staticmethod
+    def predict(row, family):
+        return predict_nhanes(row, family)
+
+
 class RuleBasedAgent:
     """Separate missing data, unsuitable context, and actionable rule matches."""
 
@@ -121,7 +143,7 @@ class RuleBasedAgent:
 
         if not present:
             return result(
-                "missing", "Chưa có xét nghiệm được nhập. Điểm khảo sát không thay thế xét nghiệm."
+                "missing", "Chưa nhập HbA1c hoặc đường huyết. Điểm mô hình không thay thế xét nghiệm."
             )
         if clinical.get("pregnant") is not False:
             context = (

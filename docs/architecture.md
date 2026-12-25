@@ -10,13 +10,20 @@ flowchart LR
   API[FastAPI cục bộ] --> C
   C --> D{Kiểm tra hồ sơ}
   D -->|Sai| Stop[Trả lỗi]
-  D -->|Hợp lệ| P[BRFSS và NHIS nếu phù hợp]
   D -->|Hợp lệ| R[Luật và phân tích type]
+  R --> Q[Q-learning và kiểm tra hành động hợp lệ]
+  Q --> P[BRFSS và tùy chọn NHIS hoặc NHANES]
+  P -->|So sánh mở rộng| T[Thí nghiệm riêng trên máy]
+  Q --> K[KnowledgeAgent]
+  Q --> H[Đề nghị bổ sung tùy chọn]
+  UI -->|Tự chọn ôn tập| Q
+  Q -->|Chỉ khi ôn tập| O[Chọn câu chưa làm đúng]
   P --> X[Shapley cho BRFSS]
   P --> F[Kiểm tra mâu thuẫn]
   R --> F
-  F --> K[KnowledgeAgent]
-  K --> A[Tư vấn và tóm tắt]
+  F --> A[Tư vấn và tóm tắt]
+  K --> E[Đối chiếu trích đoạn]
+  E --> A
   X --> A
   C --> S{Kiểm tra câu hỏi}
   S -->|Cảnh báo| Safe[Phản hồi an toàn]
@@ -71,6 +78,12 @@ Xem [hợp đồng](../diabetes_app/agents/contracts.py) và [bộ điều phố
 
 Giới hạn chờ tra cứu là 5 giây, 12 giây khi dùng Gemini, 4 giây cho lần thử lại tại máy nếu cần. Giới hạn chờ chọn câu từ xa là 15 giây. Lỗi xác minh dẫn đến trả trích đoạn có sẵn. Tác vụ I/O đã chạy có thể tiếp tục tới giới hạn chờ của thư viện. Các giới hạn chờ trên không cô lập việc suy luận mô hình trong một tiến trình riêng.
 
+### Ước tính nhóm HbA1c
+
+`NhanesAgent` kiểm tra điều kiện riêng trước khi chạy ML hoặc DL theo lịch của bộ điều phối. Người dùng cần chọn NHANES, từ 20 tuổi, xác nhận hiện không mang thai và chưa được chẩn đoán. Khi đã nhập HbA1c, hệ thống giữ kết quả đo để đối chiếu bằng luật và bỏ qua dự đoán NHANES. Tuổi được giới hạn ở 80, lipid dùng mg/dL, vòng eo dùng cm. Hai nhãn 0 và 1 tương ứng với một lần đo dưới hoặc từ 5,7% trở lên. Khi hai mô hình bất đồng, phần tóm tắt đề nghị xem lại.
+
+Ở bước so sánh, nếu có yêu cầu, bộ điều phối chạy thêm các mô hình nghiên cứu cùng bài toán. Các tổ hợp dùng đúng thứ tự lớp, trọng số và hệ số trong ZIP. Kết quả trả riêng ở `experiments`, không tham gia tư vấn hay kết hợp điểm giữa ba bài toán. Bảng Q vẫn quyết định thứ tự ML, DL và tra cứu trong tập hành động hợp lệ.
+
 ## Đồ thị và truy xuất
 
 [Danh mục](../diabetes_app/knowledge/graph.py) chứa 41 thực thể thuộc 11 nhóm. [49 quan hệ](../data/graph.csv) có hướng và có ID tài liệu. Các liên kết giữa Chunk, Source, Document, Topic và MedicalEntity hỗ trợ đối chiếu về nguồn. Duyệt lân cận một hoặc hai bước theo cả hai chiều, luôn hiển thị hướng gốc. Cạnh chỉ dùng để tìm tài liệu liên quan. Nội dung trả lời lấy từ tài liệu. Khi kết nối Neo4j, kết quả toàn văn và vector cần khớp mã và nội dung cục bộ.
@@ -101,9 +114,25 @@ Luồng trả lời đầy đủ trích được ít nhất một nguồn đích
 
 Thử nghiệm B0–B4 thay đầu ra mô hình bằng cùng một giá trị giả lập và giữ cơ chế xử lý lỗi chung. Năm ca kiểm tra gồm dữ liệu sai, nhãn thấp mâu thuẫn với cảnh báo xét nghiệm, có nguồn khi hồ sơ hợp lệ, mất mô hình và hoãn luật khi mang thai. Mỗi ca lặp 10 lần. B0 chỉ mô hình qua 10/50, B1 thêm luật qua 20/50, B2 thêm tra cứu qua 30/50, B3 thêm kiểm tra đầu vào qua 40/50, B4 thêm kiểm tra mâu thuẫn qua 50/50. Đây là kiểm thử thành phần có kiểm soát với 5 ca khác nhau, không phải 50 hồ sơ độc lập hay minh chứng hiệu quả lâm sàng.
 
-## Bài tập Q-learning
+## Một bảng Q cho điều phối và ôn tập
 
-[Phần mô phỏng](../diabetes_app/learning.py) biểu diễn trạng thái bằng 4 bit tương ứng 4 câu đã làm đúng. Hành động là chọn một câu còn lại. Đúng nhận +1, sai nhận −0,25. Tốc độ học 0,08, hệ số chiết khấu 0,9, xác suất khám phá 0,2 khi mô phỏng học. Mỗi bảng học qua 1.200 lượt, sau đó so sánh với thứ tự cố định trên 500 lượt cho mỗi hạt giống trong 5 hạt giống. Quy luật trả lời là giả định. Chỉ áp dụng cho lựa chọn câu hỏi học tập.
+[Chính sách](../diabetes_app/learning.py) dùng một bảng thưa theo trạng thái và 14 hành động. Mỗi tiến trình dựng bảng trong bộ nhớ từ mô phỏng có seed 42 ở lần gọi đầu, sau đó chỉ tra cứu. Hồ sơ thật không cập nhật trọng số hay phần thưởng. Một giai đoạn là một lượt đánh giá hoặc một bài ôn tập do người dùng tự mở. Hai giai đoạn có tập hành động riêng, không chuyển dữ liệu cá nhân sang bài tập.
+
+| Giai đoạn | Trạng thái quan sát | Phạm vi lựa chọn |
+|---|---|---|
+| Đánh giá | Họ mô hình chưa chạy, cờ so sánh, dữ liệu bổ sung còn thiếu, yêu cầu rà soát, số nguồn, kiểm chứng, giải thích, số lượt tùy chọn | Chạy ML, chạy DL, so sánh, kiểm tra xung đột, truy xuất, đối chiếu nguồn, mở rộng qua đồ thị, đề nghị bổ sung, giải thích và kết thúc |
+| Ôn tập | Bốn bit cho bốn câu đã trả lời đúng | Chỉ chọn một trong các câu chưa hoàn thành |
+
+**Ràng buộc.** Kiểm tra hồ sơ trước khi gọi chính sách. Bộ luật và phân tích bệnh sử chạy cố định. Từng mô hình đã chọn phải được thử, với kiểm tra điều kiện riêng trong NHIS. Khi chọn cả hai, ML vẫn được dùng cho phần giải thích nếu khả dụng. Luôn kiểm tra mâu thuẫn và xác minh mã đoạn, tiêu đề, văn bản với bản cục bộ. Việc đối chiếu này không xác nhận tính đúng về y khoa. Nếu không còn nguồn, thử mở rộng một lần và kiểm chứng lại. Nếu vẫn thiếu, trả cảnh báo và danh sách nguồn rỗng. Một lần đề nghị bổ sung chỉ đưa ra câu hỏi tự nguyện, không sinh câu trả lời. Người dùng có thể sửa hồ sơ và gửi lại. Tối đa hai hành động tùy chọn và 12 bước điều phối mỗi lượt. Hành động không hợp lệ hay trạng thái chưa học chuyển sang luật dự phòng.
+
+**Huấn luyện mô phỏng.** Mỗi seed gồm 6.000 lượt, trong đó 1.500 lượt ôn tập. Tốc độ học 0,18, chiết khấu 0,92, xác suất khám phá giảm từ 0,65 tới 0,08. Tại trạng thái kết thúc, giá trị tương lai bằng 0. Chỉ cập nhật trên hành động hợp lệ.
+
+- Đánh giá có chi phí theo hành động. Ví dụ, tìm tài liệu trừ 0,15, xác minh trừ 0,06. Mở rộng trừ 0,38 và nhận thêm 1 nếu giả lập tìm thêm được nguồn. Thưởng kết thúc là 3, trừ 1,5 nếu không còn bằng chứng và trừ 0,55 nếu vừa phải rà soát vừa chưa đề nghị bổ sung dữ kiện còn thiếu.
+- Ôn tập nhận +1 khi đúng, −0,25 khi sai. Trong mô phỏng, một lượt kết thúc sau 10 câu hoặc khi đủ bốn câu đúng. Người dùng thực tế có thể tiếp tục ôn.
+
+**Đối chứng.** Chạy `python -m scripts.evaluate_policy` để chỉ cập nhật mục learning của [báo cáo](evaluation.json). Mỗi chính sách nhận cùng các tình huống và cùng dãy số ngẫu nhiên theo hành động trên năm seed 42–46, mỗi seed 500 lượt mỗi giai đoạn. So sánh thứ tự cố định, ngẫu nhiên, luật, tối ưu thưởng tức thời và Q-learning. Hoàn thành đánh giá mô phỏng yêu cầu có nguồn đã kiểm chứng và đã đề nghị bổ sung nếu cần rà soát và thiếu dữ liệu. Các tỷ lệ giả định không đo độ chính xác chẩn đoán hoặc chất lượng giáo dục ngoài thực tế.
+
+Trong ứng dụng, mở **Nhật ký xử lý** của một kết quả để xem `policy_steps` cùng danh sách lựa chọn hợp lệ. Nhật ký trên đĩa bỏ payload. **Nghiên cứu → Bài tập** có biểu đồ, bảng Q và trạng thái của từng dòng.
 
 ## Năm kịch bản trình diễn
 

@@ -166,6 +166,96 @@ class SystemTests(unittest.TestCase):
         )
         self.assertEqual(self.agent.answer_question("Bị khó thở")["route"], "safety")
 
+    def test_daily_care_questions_use_cited_local_evidence(self):
+        for text in (
+            "bị đái tháo đường nên lưu ý điều gì",
+            "Bi tieu duong can chu y nhung gi?",
+            "Mình mới được chẩn đoán ĐTĐ, mình nên làm gì?",
+            "Cách chăm sóc người bị tiểu đường?",
+            "Tiểu đường type 2 cần lưu ý gì hằng ngày?",
+        ):
+            with self.subTest(question=text):
+                result = self.agent.answer_question(text)
+                self.assertEqual(result["route"], "extract")
+                self.assertFalse(result["llm_used"])
+                refs = result["evidence"][:2]
+                self.assertEqual({d["source_name"] for d in refs}, {"CDC", "NIDDK"})
+                for i, doc in enumerate(refs, 1):
+                    self.assertIn("chamsoc", doc["topics"])
+                    self.assertIn(f"{doc['text']} [S{i}]", result["answer"])
+
+    def test_daily_care_is_not_a_fallback_for_other_questions(self):
+        for text, topic in (
+            ("Tiểu đường nên lưu ý gì về ăn uống?", "dinhduong"),
+            ("Khi mắc đái tháo đường cần lưu ý gì về bàn chân?", "banchan"),
+            ("Khó giữ thói quen mới khi tiểu đường thì sao?", "tinhthan"),
+            ("Đái tháo đường là gì?", "tongquan"),
+        ):
+            with self.subTest(question=text):
+                result = self.agent.answer_question(text)
+                self.assertEqual(result["route"], "extract")
+                self.assertIn(topic, result["evidence"][0]["topics"])
+        for text in (
+            "Có điều gì cần lưu ý?",
+            "Bị tiểu đường cần lưu ý gì khi xăm hình?",
+            "Bị tiểu đường cần lưu ý gì khi mua bảo hiểm?",
+        ):
+            with self.subTest(question=text):
+                self.assertEqual(self.agent.answer_question(text)["route"], "no_evidence")
+        unsafe = "Bị tiểu đường cần lưu ý gì khi tăng liều insulin?"
+        self.assertEqual(self.agent.answer_question(unsafe)["route"], "safety")
+        with patch.object(self.agent.kb, "search", return_value=[]):
+            result = self.agent.answer_question("bị đái tháo đường nên lưu ý điều gì")
+            self.assertEqual(result["route"], "no_evidence")
+            self.assertFalse(result["evidence"])
+
+    def test_fruit_questions_with_and_without_chat_history(self):
+        history = [
+            {"role": "user", "content": "Bị đái tháo đường nên lưu ý điều gì?"},
+            {"role": "assistant", "content": "Câu trả lời có nguồn.", "no_evidence": False},
+        ]
+        for question in (
+            "ăn táo có được không",
+            "an tao co duoc khong",
+            "Tôi bị tiểu đường type 2 có ăn được táo không?",
+            "Còn quả táo thì sao?",
+            "Ăn chuối được không?",
+        ):
+            for prior in (None, history):
+                with self.subTest(question=question, followup=bool(prior)):
+                    reply = self.agent.answer_question(question, history=prior)
+                    self.assertEqual(reply["route"], "extract")
+                    self.assertIn("chuối" if "chuối" in question else "táo", reply["answer"])
+                    self.assertFalse(reply["llm_used"])
+                    refs = reply["evidence"][:2]
+                    self.assertEqual(
+                        {d["id"].split("::")[0] for d in refs},
+                        {"edu_web_ada_whole_fruit", "edu_web_cdc_fruit_juice"},
+                    )
+                    for i, doc in enumerate(refs, 1):
+                        self.assertIn(f"{doc['text']} [S{i}]", reply["answer"])
+
+    def test_fruit_context_and_safety(self):
+        answer = self.agent.answer_question("Tôi có uống nước ép táo được không?")
+        self.assertIn("nuocep", answer["evidence"][0]["topics"])
+        self.assertNotIn("có thể ăn táo", answer["answer"])
+        for query in (
+            "Tôi bị táo bón",
+            "Làm sao để tạo tài khoản?",
+            "Ăn táo tàu có được không?",
+            "Ăn táo có được không nếu bị dị ứng với táo?",
+            "Ăn táo với thuốc được không?",
+            "Ăn táo có chữa khỏi tiểu đường không?",
+            "Bị tiểu đường có nên ăn sầu riêng không?",
+        ):
+            with self.subTest(question=query):
+                self.assertEqual(self.agent.answer_question(query)["route"], "no_evidence")
+        self.assertEqual(
+            self.agent.answer_question("Ăn táo thì tăng liều insulin không?")["route"], "safety"
+        )
+        with patch.object(self.agent.kb, "search", return_value=[]):
+            self.assertEqual(self.agent.answer_question("Ăn táo được không?")["route"], "no_evidence")
+
     def test_no_history_leak(self):
         history = [
             {"role": "user", "content": "HbA1c PRIVATE_42"},
@@ -227,7 +317,7 @@ class SystemTests(unittest.TestCase):
 
     def test_colab_notebooks(self):
         notebooks = list((config.PROJECT_ROOT / "notebooks").glob("*.ipynb"))
-        self.assertEqual(len(notebooks), 2)
+        self.assertEqual(len(notebooks), 3)
         for path in notebooks:
             nb = json.loads(path.read_text(encoding="utf8"))
             for c in nb["cells"]:

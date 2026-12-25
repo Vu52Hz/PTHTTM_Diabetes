@@ -4,14 +4,18 @@ import re
 from typing import Any
 
 from .. import config
+from .. import learning as rl
+from ..knowledge.graph import by_document
 from ..knowledge.language import in_scope, normalize, topics
 from ..knowledge.retrieval import KnowledgeBase
-from ..prediction.model_service import explain_screening, predict_diabetes_type
+from ..prediction.experiments import compare_experiments
+from ..prediction.model_service import explain_screening, predict_diabetes_type, type_features
 from ..providers.groq_chat import OptionalLLM
 from .assessment import (
     CounselingAgent,
     DiabetesPredictionAgent,
     MonitoringAgent,
+    NhanesAgent,
     PatientDataAgent,
     RuleBasedAgent,
     TypeAnalysisAgent,
@@ -148,6 +152,7 @@ class CoordinatorAgent:
     def __init__(self, *, use_neo4j=False):
         self.data_agent = PatientDataAgent()
         self.prediction_agent = DiabetesPredictionAgent()
+        self.nhanes_agent = NhanesAgent()
         self.rule_agent = RuleBasedAgent()
         self.type_agent = TypeAnalysisAgent()
         self.kb = KnowledgeBase(use_neo4j=use_neo4j)
@@ -159,7 +164,9 @@ class CoordinatorAgent:
         self.advice_agent = AdviceExplanationAgent(self.llm)
         self.monitor = MonitoringAgent()
 
-    def assess(self, features, clinical, type_info, *, family="ml", allow_graph=False):
+    def assess(
+        self, features, clinical, type_info, *, family="ml", allow_graph=False, include_experiments=False
+    ):
         flow = Workflow("assessment")
         errors = flow.call(
             "PatientDataAgent",
@@ -198,9 +205,58 @@ class CoordinatorAgent:
             },
         )
         families = ["ml", "dl"] if family == "compare" else [family]
-        pairs = {"brfss": {}, "nhis": {}}
-        warnings = []
-        for key in families:
+        pairs = {"brfss": {}, "nhis": {}, "nhanes": {}}
+        warnings, conflicts, docs, decisions, follow_up = [], [], [], [], []
+        prediction = type_prediction = nhanes_prediction = None
+        experiments = {}
+        nhanes_row, nhanes_skip = None, None
+        if info.get("request_nhanes_model"):
+            nhanes_row, nhanes_skip = flow.call(
+                "NhanesAgent",
+                lambda: self.nhanes_agent.prepare(features, clinical, info),
+                task="nhanes_eligibility",
+                fallback=(None, "Không kiểm tra được điều kiện NHANES."),
+            )
+            if nhanes_skip:
+                flow.mark("skipped")
+                warnings.append(nhanes_skip)
+            elif info["age_years"] < 40:
+                warnings.append(
+                    "NHANES bỏ sót nhiều trường hợp HbA1c ≥ 5,7% ở nhóm 20–39 tuổi trong tập kiểm tra. Không dùng điểm thấp để loại trừ bệnh."
+                )
+        if include_experiments and family != "compare":
+            warnings.append("Chọn so sánh ML và DL để chạy thêm các mô hình thí nghiệm.")
+        explanation = {}
+        query = KnowledgeAgent.assessment_query(rules, info)
+        if nhanes_row and "HbA1c" not in query:
+            query += " HbA1c"
+        prompt = None
+        if info.get("request_type_model") and info.get("age_at_diagnosis") is None:
+            prompt = "Bạn có biết tuổi lúc được chẩn đoán không? Nếu có, hãy bổ sung ở mục Tiền sử rồi phân tích lại."
+        elif rules["status"] == "missing":
+            prompt = "Bạn có kết quả HbA1c hoặc đường huyết muốn đối chiếu không? Có thể bổ sung ở bước Xét nghiệm rồi phân tích lại."
+        state = rl.start(family, bool(prompt), rules["status"] in ("flagged", "deferred", "unavailable"))
+        sources = {c["id"]: c for c in self.local_kb.chunks}
+
+        def verify():
+            accepted = {}
+            for doc in docs:
+                src = sources.get(doc["id"])
+                if (
+                    src
+                    and doc["text"] == (src.get("text_vi") or src["text"])
+                    and doc["title"] == src["title"]
+                ):
+                    accepted[doc["id"]] = {
+                        **doc,
+                        **{
+                            k: src.get(k)
+                            for k in ("source_url", "source_name", "page_start", "page_end")
+                        },
+                    }
+            return list(accepted.values())
+
+        def run_family(key):
             pairs["brfss"][key] = flow.call(
                 "DiabetesPredictionAgent",
                 lambda: self.prediction_agent.predict(features, family=key),
@@ -226,39 +282,176 @@ class CoordinatorAgent:
                     warnings.append(
                         f"NHIS {key.upper()} chưa khả dụng hoặc hồ sơ chưa đủ điều kiện phân type."
                     )
-        if not pairs["nhis"]:
-            flow.call("NHIS", lambda: None)
-            flow.mark("skipped")
-        prediction = next((v for v in pairs["brfss"].values() if v), None)
-        type_prediction = next((v for v in pairs["nhis"].values() if v), None)
-        explanation = {}
-        if prediction:
-            explanation = flow.call(
-                "ExplainabilityAgent",
-                lambda: explain_screening(features, family=prediction.get("family", "ml")),
-                check=lambda v: isinstance(v, dict),
-                fallback={},
-            )
-        conflicts = flow.call(
-            "ConflictDetectionAgent",
-            lambda: self.conflicts.check(prediction, rules, info, type_result, type_prediction),
-            check=lambda v: isinstance(v, list),
-            fallback=["Chưa kiểm tra được sự nhất quán của các kết quả."],
-        )
-        for task, outputs in pairs.items():
-            if len({v["predicted_class"] for v in outputs.values() if v}) > 1:
-                conflicts.append(
-                    f"{task.upper()} cho hai nhãn khác nhau giữa ML và DL. Cần xem lại kết quả này."
+            if nhanes_row:
+                pairs["nhanes"][key] = flow.call(
+                    "NhanesAgent",
+                    lambda: self.nhanes_agent.predict(nhanes_row, key),
+                    task="nhanes_" + key,
+                    check=lambda v: (
+                        v["predicted_class"] in (0, 1) and set(v["class_probabilities"]) == {0, 1}
+                    ),
                 )
-            for key, v in outputs.items():
-                if v and v.get("needs_review"):
-                    conflicts.append(
-                        f"{task.upper()} {key.upper()} có hai điểm quyết định gần nhau. Tạm hoãn kết luận."
+                if not pairs["nhanes"][key]:
+                    warnings.append(
+                        f"NHANES {key.upper()} chưa khả dụng. Kiểm tra gói nhanes_models.zip."
                     )
-        if conflicts:
-            flow.mark("review")
-        query = KnowledgeAgent.assessment_query(rules, info)
-        docs = self._retrieve(flow, query, remote=allow_graph)
+
+        def run_experiments(task, outputs):
+            if task == "nhis":
+                row = type_features(features, info)
+            else:
+                row = features if task == "brfss" else nhanes_row
+            return compare_experiments(task, row, outputs)
+
+        def compare():
+            return [
+                f"{task.upper()} cho hai nhãn khác nhau giữa ML và DL. Cần xem lại kết quả này."
+                for task, outputs in pairs.items()
+                if len({v["predicted_class"] for v in outputs.values() if v}) > 1
+            ]
+
+        def expand_local():
+            links = by_document(query)
+            previous = {x["id"] for x in docs}
+            return [
+                d
+                for d in self.local_kb.search(query, limit=12, entity_only=True)
+                if d["id"].split("::")[0] in links and d["id"] not in previous
+            ][:2]
+
+        # Every transition consumes a pending task or one optional slot.
+        for _ in range(12):
+            legal = rl.allowed(state)
+            action, source = flow.call(
+                "QLearningAgent",
+                lambda: rl.decide(rl.learn(), state),
+                task="select",
+                check=lambda v: (
+                    isinstance(v, tuple)
+                    and len(v) == 2
+                    and type(v[0]) is int
+                    and v[0] in legal
+                    and v[1] in {"Q-learning", "rules", "mandatory"}
+                ),
+                fallback=(rl.rule(state, legal), "rules"),
+            )
+            decisions.append(
+                dict(
+                    action=rl.ACTIONS[action],
+                    policy=source,
+                    budget=state.budget,
+                    allowed=[rl.ACTIONS[k] for k in legal],
+                )
+            )
+            if action == rl.FINISH:
+                break
+            outcome = {}
+            if action in (rl.ML, rl.DL):
+                key = "ml" if action == rl.ML else "dl"
+                run_family(key)
+                outcome["success"] = bool(pairs["brfss"][key])
+                outcome["review"] = any(
+                    v.get(key) and v[key].get("needs_review") for v in pairs.values()
+                )
+            elif action == rl.COMPARE:
+                conflicts.extend(
+                    flow.call(
+                        "ModelComparisonAgent",
+                        compare,
+                        fallback=["Không so sánh được hai mô hình. Cần kiểm tra lại."],
+                    )
+                )
+                outcome["review"] = bool(conflicts)
+                if include_experiments:
+                    for task, outputs in pairs.items():
+                        if outputs.get("ml") and outputs.get("dl"):
+                            experiments[task], notes = flow.call(
+                                "ModelComparisonAgent",
+                                lambda: run_experiments(task, outputs),
+                                task="research_" + task,
+                                fallback=(
+                                    {},
+                                    [
+                                        f"Không thể đối chiếu thí nghiệm {task.upper()}. Kiểm tra gói ZIP."
+                                    ],
+                                ),
+                            )
+                            warnings.extend(notes)
+                        elif outputs:
+                            warnings.append(f"Thiếu cặp ML và DL cho thí nghiệm {task.upper()}.")
+            elif action == rl.CHECK:
+                if not pairs["nhis"]:
+                    flow.call("NHIS", lambda: None)
+                    flow.mark("skipped")
+                # Order of execution never changes the user's requested family or ML precedence.
+                prediction = next((pairs["brfss"][k] for k in families if pairs["brfss"].get(k)), None)
+                type_prediction = next(
+                    (pairs["nhis"][k] for k in families if pairs["nhis"].get(k)), None
+                )
+                nhanes_prediction = next(
+                    (pairs["nhanes"][k] for k in families if pairs["nhanes"].get(k)), None
+                )
+                if nhanes_prediction:
+                    labels = {v["predicted_class"] for v in pairs["nhanes"].values() if v}
+                    if len(labels) > 1:
+                        nhanes_prediction = {**nhanes_prediction, "needs_review": True}
+                    if 0 in labels and rules["status"] == "flagged":
+                        conflicts.append(
+                            "Điểm NHANES thấp không loại trừ cảnh báo từ xét nghiệm đã nhập."
+                        )
+                conflicts.extend(
+                    flow.call(
+                        "ConflictDetectionAgent",
+                        lambda: self.conflicts.check(
+                            prediction, rules, info, type_result, type_prediction
+                        ),
+                        check=lambda v: isinstance(v, list),
+                        fallback=["Chưa kiểm tra được sự nhất quán của các kết quả."],
+                    )
+                )
+                for task, outputs in pairs.items():
+                    for key, v in outputs.items():
+                        if v and v.get("needs_review"):
+                            conflicts.append(
+                                f"{task.upper()} {key.upper()} có hai điểm quyết định gần nhau. Tạm hoãn kết luận."
+                            )
+                if conflicts:
+                    flow.mark("review")
+                outcome["review"] = bool(conflicts)
+            elif action == rl.EXPLAIN:
+                explanation = flow.call(
+                    "ExplainabilityAgent",
+                    lambda: explain_screening(features, family=prediction.get("family", "ml")),
+                    check=lambda v: isinstance(v, dict),
+                    fallback={},
+                )
+            elif action == rl.ASK:
+                follow_up = flow.call("PatientDataAgent", lambda: [prompt], task="ask_more", fallback=[])
+            elif action == rl.SEARCH:
+                docs = self._retrieve(flow, query, remote=allow_graph)
+                outcome["count"] = len(docs)
+            elif action == rl.EXPAND:
+                # Only local graph neighbors of the topic. No extra external calls.
+                extra = flow.call(
+                    "KnowledgeAgent",
+                    expand_local,
+                    timeout=4,
+                    task="expand_graph",
+                    fallback=[],
+                )
+                docs = docs + extra
+                outcome["count"] = len(docs)
+            elif action == rl.VERIFY:
+                docs = flow.call("VerificationAgent", verify, task="verify_sources", fallback=[])
+                flow.messages[-1].evidence = [d["id"] for d in docs]
+                if not docs:
+                    flow.mark("no_evidence")
+                outcome["count"] = len({d["id"].split("::")[0] for d in docs})
+            state = rl.advance(state, action, **outcome)
+        else:
+            raise RuntimeError("Quá số bước điều phối")
+        if not docs:
+            warnings.append("Chưa xác minh được tài liệu phù hợp cho lượt đánh giá này.")
         advice = flow.call(
             "CounselingAgent",
             lambda: self.counseling_agent.advise(
@@ -271,14 +464,21 @@ class CoordinatorAgent:
             fallback=["Hãy trao đổi kết quả với nhân viên y tế."],
         )
         result = dict(
+            policy_steps=decisions,
+            follow_up=follow_up,
             prediction=prediction,
             comparison=pairs,
             model_warnings=warnings,
-            model_error=None if prediction else warnings[0],
+            model_error=next((w for w in warnings if w.startswith("BRFSS")), None)
+            if not prediction
+            else None,
             explanation=explanation,
             conflicts=conflicts,
             type_prediction=type_prediction,
             type_error=next((w for w in warnings if w.startswith("NHIS")), None),
+            nhanes_prediction=nhanes_prediction,
+            nhanes_skip=nhanes_skip,
+            experiments=experiments,
             rule_status=rules["status"],
             rule_flags=rules["flags"],
             type_analysis=type_result,

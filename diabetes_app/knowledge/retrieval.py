@@ -108,6 +108,10 @@ class KnowledgeBase:
                     if normalized_query in title:
                         score += 0.55
                     if related & {
+                        "chamsoc",
+                        "traicaytuoi",
+                        "nuocep",
+                        "tinhthan",
                         "trieuchung",
                         "nguyenhan",
                         "phongngua",

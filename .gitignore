@@ -11,8 +11,11 @@ logs/*.jsonl
 venv/
 .venv*/
 models/type_metadata.json
+models/nhanes_metadata.json
+models/*_research/
 cdc_cache/
 *_output/
+/output/
 *_models.zip
 .ruff_cache/
 models/backups/
@@ -39,3 +42,6 @@ data/processed/
 .env.*
 !.env.example
 logs/
+
+# Generated reports
+output/

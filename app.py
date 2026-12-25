@@ -6,7 +6,7 @@ import streamlit as st
 from diabetes_app.interface import STEPS, banner, header, notice, reveal_step, score_chart, section
 from diabetes_app.knowledge.graph import format_edge
 from diabetes_app.report import report_bytes
-from diabetes_app.research import comparisons, research, trace_view
+from diabetes_app.research import comparisons, experiment_results, research, trace_view
 from diabetes_app.survey import go_to, wizard
 
 st.set_page_config(page_title="GlucoCare · Sức khỏe chủ động", page_icon="💙", layout="wide")
@@ -36,7 +36,7 @@ def evidence_view(docs):
 
 
 def results(assessment):
-    section("chart", "Kết quả khảo sát BRFSS")
+    section("chart", "Kết quả đánh giá")
     notice()
     if assessment.get("errors"):
         for error in assessment["errors"]:
@@ -44,6 +44,8 @@ def results(assessment):
         return
     for conflict in assessment["conflicts"]:
         st.warning(conflict)
+    for prompt in assessment.get("follow_up", []):
+        st.info(prompt)
     comparisons(assessment)
     if pred := assessment["prediction"]:
         a, b = st.columns(2)
@@ -74,6 +76,17 @@ def results(assessment):
         st.caption(
             "Ước lượng nhãn tự khai trong hai nhóm đã mắc bệnh. Không dùng để xác định type, loại trừ type khác hoặc chọn điều trị."
         )
+    if nhanes := assessment.get("nhanes_prediction"):
+        section("lab", "NHANES · Ước tính nhóm HbA1c", "Nghiên cứu")
+        a, b = st.columns(2)
+        a.metric("Điểm cho nhóm HbA1c ≥ 5,7%", f"{nhanes['class_probabilities'][1]:.1%}")
+        b.caption(f"Nhãn dự đoán · {nhanes['model_name']}")
+        b.write("Cần xem lại" if nhanes["needs_review"] else nhanes["predicted_label"])
+        st.caption(
+            "Điểm mô hình khác với chỉ số HbA1c đo được. Hệ số chọn lớp có thể làm nhãn khác nhóm có điểm cao nhất. "
+            "Kết quả chưa được kiểm chứng tại Việt Nam và không thay thế xét nghiệm."
+        )
+    experiment_results(assessment)
     st.divider()
     a, b = st.columns(2, gap="medium")
     with a:
@@ -215,6 +228,13 @@ def guide():
             "Ở bước 3, mở mục Tiền sử và thử nghiệm phân loại type NHIS. Mô hình chỉ so sánh hai nhãn "
             "type 1 và 2 tự khai ở người lớn đã được chẩn đoán, chưa rõ type và ngoài bối cảnh thai kỳ. "
             "Tuổi chẩn đoán và BMI hiện tại không thể xác nhận type.",
+        ),
+        (
+            "Khi nào có thể thử NHANES?",
+            "Ở bước Xét nghiệm, nhập tuổi theo năm, xác nhận chưa được chẩn đoán và hiện không mang thai. "
+            "Mở NHANES để nhập vòng eo (cm), HDL và cholesterol toàn phần (mg/dL). "
+            "Mô hình dành cho người từ 20 tuổi và ước tính một lần đo HbA1c theo mốc 5,7%. "
+            "Nếu đã nhập HbA1c, ứng dụng ưu tiên kết quả đo. Mô hình bỏ sót nhiều trường hợp ở nhóm 20–39 tuổi.",
         ),
         (
             "Câu trả lời lấy từ đâu?",

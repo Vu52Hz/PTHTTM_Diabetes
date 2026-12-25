@@ -7,10 +7,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import config
 from .agents.contracts import AssessmentRequest
 from .agents.coordinator import CoordinatorAgent
 from .knowledge.graph import NODES, neighborhood
+from .prediction.schema import models_present
 
 app = FastAPI(title="GlucoCare • API nghiên cứu", version="3.0")
 
@@ -31,13 +31,7 @@ async def invalid_request(request, exc):
 def health():
     return {
         "status": "ok",
-        "models_present": {
-            k: p.is_file() and meta.is_file()
-            for k, p, meta in (
-                ("brfss", config.MODEL_PATH, config.MODEL_METADATA_PATH),
-                ("nhis", config.TYPE_MODEL_PATH, config.TYPE_METADATA_PATH),
-            )
-        },
+        "models_present": models_present(),
     }
 
 

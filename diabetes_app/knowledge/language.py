@@ -69,6 +69,7 @@ ALIASES = {
         "tinh bot",
         "carbohydrate",
         "trai cay",
+        "hoa qua",
         "thuc don",
         "khau phan",
         "an com",
@@ -101,9 +102,48 @@ ALIASES = {
 }
 
 
+_CARE_REQUEST = re.compile(
+    r"\b(?:luu y|chu y|de y|quan tam|(?:nen|can|phai) lam gi|"
+    r"(?:tu )?cham soc(?: ban than| suc khoe)?|quan ly benh)\b"
+)
+_CARE_CONTEXT = set(
+    "toi minh em con ba me bo nguoi nha benh nhan khi neu bi mac moi phat hien chan doan "
+    "da duoc dang thi la co nen can phai lam gi nhung dieu nao nhat the nhu sao ra "
+    "hang ngay thuong xuyen trong cuoc song sinh hoat cach van de cho xin hoi voi a khong vay".split()
+)
+
+
+def _asks_about_daily_care(normalized: str) -> bool:
+    # A care request must stand on its own. Do not answer an unsupported question
+    # about a particular food, procedure, etc. with generic diabetes advice.
+    rest = re.sub(r"\bdai thao duong(?: type [12])?\b", " ", normalized)
+    rest, count = _CARE_REQUEST.subn(" ", rest)
+    return count > 0 and set(rest.split()) <= _CARE_CONTEXT
+
+
+# Only match foods covered by the fruit guidance. After removing accents, words
+# like "tao" and "cam" are ambiguous without an eating or fruit context.
+_FRUIT = r"(?:tao|chuoi|cam|le|xoai|nho|dua hau|du du)"
+_FRUIT_QUESTION = re.compile(
+    rf"\b(?:an (?:duoc )?(?:(?:mot|nhieu|\d+) )?(?:(?:trai|qua) )?{_FRUIT}|"
+    rf"{_FRUIT} (?:co (?:the )?|nen )?an|(?:trai|qua) {_FRUIT}|"
+    rf"{_FRUIT} (?:thi sao|co duoc khong)|(?:trai cay|hoa qua) nguyen qua)\b"
+)
+_FRUIT_JUICE = re.compile(rf"\bnuoc ep (?:{_FRUIT}|trai cay|hoa qua)\b")
+_NOT_FRESH_FRUIT = re.compile(
+    r"\b(?:tao bon|tao tau|tao meo|tao do|giam tao|cam cum|say kho|mut trai cay)\b"
+)
+
+
 def topics(text: str) -> set[str]:
     padded = f" {normalize(text)} "
     found = {k for k, aliases in ALIASES.items() if any(f" {a} " in padded for a in aliases)}
+    # In an eating question the type is context, not a request to classify diabetes.
+    if found <= {"type1", "type2", "dinhduong", "duonghuyet"} and not _NOT_FRESH_FRUIT.search(padded):
+        if _FRUIT_JUICE.search(padded) or (" nuoc ep " in padded and _FRUIT_QUESTION.search(padded)):
+            return {"nuocep"}
+        if _FRUIT_QUESTION.search(padded):
+            return {"traicaytuoi"}
     if found & {"haduonghuyet", "cgm", "ogtt", "hba1c", "banchan", "tukhangthe", "cpeptide"}:
         found.discard("duonghuyet")
     if "xet nghiem" in padded and "xac nhan" in padded:
@@ -112,8 +152,11 @@ def topics(text: str) -> set[str]:
         found.discard("khainiem")
     if len(found) > 1:
         found.discard("xetnghiem")
-    if not found and " dai thao duong " in padded:
-        found.add("tongquan")
+    if " dai thao duong " in padded:
+        if found <= {"type1", "type2"} and _asks_about_daily_care(padded):
+            return {"chamsoc"}
+        if not found:
+            found.add("tongquan")
     return found
 
 
@@ -123,14 +166,21 @@ def in_scope(text: str) -> bool:
         r"\b(dien thoai|bong da|chung khoan|lap trinh|thoi tiet|mua xe|bitcoin|banh mi lam the nao)\b", s
     ):
         return False
+    subject = topics(s)
+    if _FRUIT_QUESTION.search(s) or _FRUIT_JUICE.search(s):
+        # General fruit guidance cannot establish individual contraindications.
+        if _NOT_FRESH_FRUIT.search(s) or re.search(
+            r"\b(di ung|soc phan ve|chong chi dinh|thuoc|kieng kali|loc mau|thai ky|mang thai)\b", s
+        ):
+            return False
     if (
-        topics(s)
-        and topics(s) <= {"khainiem", "khigapom", "lichdo", "thuocla", "buaangiadinh"}
+        subject
+        and subject <= {"khainiem", "khigapom", "lichdo", "thuocla", "buaangiadinh"}
         and not re.search(r"dai thao duong|insulin|glucose|duong huyet|bien chung", s)
     ):
         return False
     return bool(
-        topics(s)
+        subject
         or re.search(
             r"\b(dai thao duong|tang duong|glucose|tuyen tuy|brfss|khang the|khang insulin|"
             r"tu mien|te bao beta|tieu nhieu|khat nuoc|duong doi|xet nghiem duong|metformin|diabetic)\b",

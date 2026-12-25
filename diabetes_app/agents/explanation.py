@@ -120,6 +120,15 @@ def local_summary(assessment):
             + t["predicted_label"]
             + ". Kết quả không xác định type của bạn."
         )
+    if n := assessment.get("nhanes_prediction"):
+        label = "cần xem lại" if n.get("needs_review") else n["predicted_label"]
+        parts.append(
+            f"NHANES · Nhóm dự đoán thử nghiệm của {n['model_name']} là {label}. "
+            "Đây là ước tính cho một lần đo, không thay thế xét nghiệm HbA1c. "
+            "Mô hình bỏ sót nhiều trường hợp ở nhóm 20–39 tuổi."
+        )
+    elif reason := assessment.get("nhanes_skip"):
+        parts.append(reason)
     parts.extend(assessment.get("conflicts", []))
     parts.extend(assessment.get("rule_flags", []))
     parts.extend(assessment.get("type_analysis", {}).get("candidates", []))

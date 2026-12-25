@@ -1,0 +1,3 @@
+# Optional CPU inference for residual.pt, ft_small.pt and tabnet.zip.
+torch>=2.6,<3
+pytorch-tabnet==4.1.0

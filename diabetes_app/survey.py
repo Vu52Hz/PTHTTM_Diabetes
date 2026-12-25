@@ -6,7 +6,8 @@ import streamlit as st
 
 from .config import MODEL_FEATURES
 from .interface import STEPS, notice, progress, section
-from .prediction.model_service import load_metadata
+from .prediction.model_service import load_metadata, nhanes_features
+from .prediction.schema import models_present
 
 AGE = ["18–24"] + [f"{i}–{i + 4}" for i in range(25, 80, 5)] + ["80+"]
 EDUCATION = [
@@ -55,6 +56,11 @@ TESTS = {
     "fasting": ("Đường huyết đói (mg/dL)", "fasting_glucose_mg_dl", 1000.0),
     "ogtt": ("OGTT sau 2 giờ (mg/dL)", "ogtt_2h_mg_dl", 1000.0),
     "random_glucose": ("Đường huyết bất kỳ (mg/dL)", "random_glucose_mg_dl", 1000.0),
+}
+NHANES_INPUTS = {
+    "waist_cm": ("Vòng eo (cm)", 350.0),
+    "hdl_mg_dl": ("HDL (mg/dL)", 500.0),
+    "total_cholesterol_mg_dl": ("Cholesterol toàn phần (mg/dL)", 2000.0),
 }
 YES_NO = {"Chưa rõ": None, "Không": False, "Có": True}
 
@@ -182,8 +188,14 @@ def clinical_info():
             clinical[field] = number(label, 0.01, high, key)
     if pregnant is None and any(clinical[field] is not None for _, field, _ in TESTS.values()):
         st.info("Hãy xác nhận tình trạng thai kỳ để hệ thống có thể diễn giải ngưỡng xét nghiệm.")
+    st.markdown("**Thông tin cho NHIS và NHANES**")
+    left, right = st.columns(2)
+    with left:
+        age = number("Tuổi hiện tại (năm)", 18, 120, "age_years")
+    with right:
+        diagnosed = optional("Đã được chẩn đoán đái tháo đường?", "diagnosed")
+    info = dict(pregnant=pregnant, age_years=age, already_diagnosed=diagnosed)
     with st.expander("Tiền sử và thử nghiệm phân loại type NHIS", icon=":material/clinical_notes:"):
-        info = dict(pregnant=pregnant)
         a, b = st.columns(2)
         with a:
             info["known_diabetes_type"] = st.selectbox(
@@ -218,13 +230,32 @@ def clinical_info():
         st.write(
             "NHIS chỉ dành cho người lớn đã được chẩn đoán, chưa rõ type và ngoài bối cảnh thai kỳ."
         )
-        info["age_years"] = number("Tuổi hiện tại (năm)", 18, 120, "age_years")
-        info["already_diagnosed"] = st.checkbox(
-            "Đã được nhân viên y tế chẩn đoán đái tháo đường", key="diagnosed", persist_state="page"
-        )
         info["request_type_model"] = st.checkbox(
             "Chạy thêm mô hình NHIS", key="nhis", persist_state="page"
         )
+    with st.expander("NHANES · Thử nghiệm phân nhóm HbA1c", icon=":material/science:"):
+        st.write(
+            "Dành cho người từ 20 tuổi, chưa được chẩn đoán đái tháo đường, "
+            "hiện không mang thai và chưa nhập HbA1c. Chọn tuổi theo năm và xác nhận tiền sử ở trên."
+        )
+        available = models_present()["nhanes"]
+        if not available:
+            st.info("Cài nhanes_models.zip bằng scripts.install_model rồi khởi động lại ứng dụng.")
+        opted_in = st.checkbox(
+            "Chạy thêm mô hình NHANES", key="nhanes", persist_state="page", disabled=not available
+        )
+        info["request_nhanes_model"] = opted_in and available
+        if info["request_nhanes_model"]:
+            st.caption("Dùng kết quả lipid theo mg/dL. Không nhập số đo mmol/L vào các ô này.")
+            for col, (key, (label, high)) in zip(st.columns(3), NHANES_INPUTS.items()):
+                with col:
+                    clinical[key] = number(label, 0.01, high, key)
+            try:
+                nhanes_features({**st.session_state.personal, **st.session_state.health}, clinical, info)
+            except ValueError as exc:
+                st.warning(f"{exc} Nếu tiếp tục, hệ thống sẽ bỏ qua NHANES.")
+            else:
+                st.caption("Chỉ dùng cho nghiên cứu. Mô hình bỏ sót nhiều trường hợp ở nhóm 20–39 tuổi.")
     return clinical, info
 
 
@@ -265,6 +296,11 @@ def review(features, clinical, info):
         ]
         st.write("  \n".join(tests) or "Chưa nhập kết quả xét nghiệm.")
         st.write("Thử nghiệm phân loại NHIS ·", answers[info["request_type_model"]])
+        st.write("Thử nghiệm NHANES ·", answers[info.get("request_nhanes_model", False)])
+        if info.get("request_nhanes_model"):
+            for key, (label, _) in NHANES_INPUTS.items():
+                value = clinical.get(key)
+                st.write(label, "·", f"{value:g}" if value is not None else "Chưa nhập")
         for field, label in {
             "known_diabetes_type": "Type đã biết",
             "diagnosed_during_pregnancy": "Chẩn đoán trong thai kỳ",
@@ -317,6 +353,11 @@ def wizard(coordinator):
                 st.caption(
                     "DL cần gói mới từ Colab. Khi so sánh, phần giải thích ưu tiên kết quả ML nếu có."
                 )
+            include_experiments = family == "compare" and st.checkbox(
+                "So sánh thêm các mô hình nghiên cứu trong ZIP",
+                key="include_experiments",
+                help="Kết quả hiển thị riêng. Ba mạng nâng cao cần requirements-research.txt. Lần đầu có thể lâu hơn.",
+            )
             graph = st.checkbox(
                 "Dùng Neo4j cho đánh giá này",
                 disabled=not state.use_db,
@@ -364,6 +405,7 @@ def wizard(coordinator):
                     state.clinical,
                     state.type_info,
                     family=family,
+                    include_experiments=include_experiments,
                     allow_graph=state.use_db and graph,
                 )
             if assessment.get("errors"):

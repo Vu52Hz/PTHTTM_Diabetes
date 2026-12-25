@@ -1,15 +1,20 @@
 # Mô hình cục bộ
 
-Bản gốc có `diabetes_model.joblib` và `model_metadata.json` cho BRFSS 2015 (21 cột, scikit-learn 1.6.1). `evaluation_metrics.json` và `validation_leaderboard.csv` chỉ thuộc lần huấn luyện cũ.
+Dừng ứng dụng rồi dùng PowerShell ở thư mục gốc. Giữ nguyên ZIP trong Downloads. Xem [hướng dẫn cài](../README.md#nạp-gói-kết-quả) để kiểm tra và cài theo lô hoặc cài một gói riêng.
 
-Hai notebook trong [notebooks](../notebooks/) tạo hai gói ZIP riêng. Dùng `python -m scripts.install_model brfss_models.zip` hoặc `python -m scripts.install_model nhis_models.zip` khi đã dừng ứng dụng.
+```powershell
+.\.venv312\Scripts\python.exe -m scripts.install_model "$HOME\Downloads\nhanes_models.zip"
+```
 
-- BRFSS mới dùng 14 cột, thay cặp tệp BRFSS cũ. Báo cáo mới mang tiền tố `diabetes_`.
-- NHIS dùng 6 cột, đọc `type_model.joblib` và `type_metadata.json`. Chỉ suy luận hai nhãn khảo sát type ở người lớn đã được chẩn đoán. Báo cáo mang tiền tố `type_`.
-- Chỉ cài gói tự huấn luyện. Các bản sao cũ nằm trong `backups/`. Khôi phục đồng thời cả model và metadata tương ứng.
+| Bài toán | ML | MLP | Metadata | Thí nghiệm |
+|---|---|---|---|---|
+| BRFSS | `diabetes_model.joblib` | `diabetes_dl.npz` | `model_metadata.json` | `diabetes_research/` |
+| NHIS | `type_model.joblib` | `type_dl.npz` | `type_metadata.json` | `type_research/` |
+| NHANES | `nhanes_model.joblib` | `nhanes_dl.npz` | `nhanes_metadata.json` | `nhanes_research/` |
 
-## Gói ML và DL từ Colab
+Báo cáo theo từng tiền tố gồm `*_evaluation.json`, `*_cv.csv`, `*_validation.csv` và `*_subgroups.csv`. Các tệp `evaluation_metrics.json` và `validation_leaderboard.csv` thuộc lần huấn luyện cũ BRFSS 2015.
 
-Mỗi notebook mới sinh một gói cho cả hai họ mô hình. Trọng số suy luận nơ-ron là `diabetes_dl.npz` hoặc `type_dl.npz`. Metadata của cùng bài toán chứa cấu hình DL và SHA-256. Ứng dụng dùng NumPy để suy luận. Các tệp `.pt`, ZIP nguồn CDC, CSV train/calibration/validation/test, dự đoán và biểu đồ được giữ trong ZIP tải về. Trình cài chỉ lấy tệp cần thiết cho ứng dụng. Không đưa dữ liệu khảo sát vào thư mục này.
-
-Hai mô hình ML cài trước khi nâng cấp vẫn hoạt động độc lập. Lúc đó mục **Nghiên cứu → Mô hình** hiển thị số liệu cũ và ghi rõ chưa có DL. Sau khi cài gói mới, khởi động lại cả giao diện và API để tránh dùng chỉ mục hoặc thông tin phiên cũ.
+- Chỉ dùng gói tin cậy do bạn tự huấn luyện. Trình cài có thể nạp joblib ngay cả trong chế độ kiểm tra.
+- Mỗi thư mục nghiên cứu riêng có danh sách tệp, mã SHA-256, trọng số tổ hợp và hệ số chọn lớp. Chọn **So sánh ML và DL** rồi bật so sánh thêm để chạy các mô hình này.
+- Thư mục `backups/` giữ bản trước mỗi lần thay đổi. Cách đơn giản để quay lại là cài lại đúng ZIP cũ của bài toán. Nếu khôi phục từ bản sao lưu, dùng trọn bộ tệp và thư mục cùng phiên bản, tránh trộn báo cáo, metadata và trọng số.
+- Giữ dữ liệu khảo sát, bảng dự đoán và biểu đồ trong ZIP. Khởi động lại giao diện và API sau khi đổi mô hình.

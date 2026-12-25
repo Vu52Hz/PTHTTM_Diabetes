@@ -21,13 +21,17 @@ class Clinical(BaseModel):
     fasting_glucose_mg_dl: float | None = Field(default=None, gt=0, le=1000)
     random_glucose_mg_dl: float | None = Field(default=None, gt=0, le=1000)
     ogtt_2h_mg_dl: float | None = Field(default=None, gt=0, le=1000)
+    waist_cm: float | None = Field(default=None, gt=0, le=350)
+    hdl_mg_dl: float | None = Field(default=None, gt=0, le=500)
+    total_cholesterol_mg_dl: float | None = Field(default=None, gt=0, le=2000)
 
 
 class History(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     pregnant: bool | None = None
-    already_diagnosed: bool = False
+    already_diagnosed: bool | None = None
     request_type_model: bool = False
+    request_nhanes_model: bool = False
     known_diabetes_type: Literal[
         "Chưa rõ", "Type 1", "Type 2", "Tiểu đường thai kỳ", "Type đặc hiệu khác"
     ] = "Chưa rõ"
@@ -50,6 +54,7 @@ class AssessmentRequest(BaseModel):
     clinical: Clinical = Field(default_factory=Clinical)
     type_info: History = Field(default_factory=History)
     family: Literal["ml", "dl", "compare"] = "ml"
+    include_experiments: bool = False
 
 
 class AgentMessage(BaseModel):

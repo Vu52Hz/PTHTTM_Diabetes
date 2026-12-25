@@ -11,8 +11,10 @@ from .. import config
 def load_knowledge_documents(
     seed_path: Path | None = None,
     documents_dir: Path | None = None,
+    *,
+    curated_only: bool = False,
 ) -> list[dict[str, Any]]:
-    """Load the JSON seed corpus plus user-added Markdown and plain-text files."""
+    """Optionally restrict publication to the two explicit JSON sources."""
     seed_path = seed_path or (config.PROJECT_ROOT / "data" / "seed_knowledge.json")
     documents_dir = documents_dir or (config.PROJECT_ROOT / "data" / "documents")
     documents = json.loads(seed_path.read_text(encoding="utf-8"))
@@ -20,12 +22,24 @@ def load_knowledge_documents(
     # Raw OCR and machine translation are staging files. Only edited summaries
     # or explicitly selected, reviewed pages are published.
     curated = seed_path.with_name("curated_knowledge.json")
-    if curated.is_file():
+    if curated_only or curated.is_file():
         documents.extend(json.loads(curated.read_text(encoding="utf-8")))
-    from .review import approved_pages
 
-    documents.extend(approved_pages(seed_path.parent))
+    if not curated_only:
+        from .review import approved_pages
 
+        documents.extend(approved_pages(seed_path.parent))
+        documents.extend(_local_files(documents_dir))
+
+    for document in documents:
+        document.setdefault("source_id", document["id"])
+        document.setdefault("source_name", document.get("title", document["id"]))
+        document.setdefault("source_url", "")
+    return documents
+
+
+def _local_files(documents_dir: Path) -> list[dict[str, Any]]:
+    documents = []
     for path in sorted(documents_dir.rglob("*")) if documents_dir.exists() else []:
         if (
             not path.is_file()
@@ -51,8 +65,4 @@ def load_knowledge_documents(
             }
         )
 
-    for document in documents:
-        document.setdefault("source_id", document["id"])
-        document.setdefault("source_name", document.get("title", document["id"]))
-        document.setdefault("source_url", "")
     return documents

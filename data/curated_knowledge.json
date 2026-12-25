@@ -1,5 +1,54 @@
 [
   {
+    "id": "edu_web_ada_whole_fruit",
+    "source_id": "ada_fruit",
+    "source_name": "American Diabetes Association (ADA)",
+    "source_url": "https://diabetes.org/food-nutrition/reading-food-labels/fruit",
+    "title": "Người bị tiểu đường có thể ăn táo và các loại trái cây tươi không?",
+    "text": "Người mắc đái tháo đường thường vẫn có thể ăn táo, chuối, cam, lê, xoài, nho, dưa hấu hoặc đu đủ. Hãy chọn khẩu phần phù hợp với kế hoạch ăn uống của bạn và tính cả lượng carbohydrate từ trái cây trong bữa ăn.",
+    "topics": [
+      "traicaytuoi"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_cdc_fruit_juice",
+    "source_id": "edu_plate",
+    "source_name": "CDC",
+    "source_url": "https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html",
+    "title": "Trái cây nguyên quả và nước ép ảnh hưởng đến đường huyết thế nào?",
+    "text": "Nên ưu tiên ăn trái cây nguyên quả. Uống nước ép thường làm đường huyết tăng nhanh hơn so với ăn trái cây nguyên quả.",
+    "topics": [
+      "traicaytuoi",
+      "nuocep"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_cdc_daily_care",
+    "source_id": "cdc_living_with_diabetes",
+    "source_name": "CDC",
+    "source_url": "https://www.cdc.gov/diabetes/living-with/index.html",
+    "title": "Khi bị đái tháo đường, nên lưu ý điều gì hằng ngày?",
+    "text": "Hãy dùng thuốc đúng đơn ngay cả khi bạn cảm thấy khỏe và theo dõi đường huyết theo hướng dẫn của nhân viên y tế. Ăn uống cân đối, vận động đều đặn và dành thời gian nghỉ ngơi để giảm căng thẳng. Bạn có thể bắt đầu bằng một thay đổi nhỏ, chẳng hạn đi bộ cùng người thân sau bữa tối.",
+    "topics": [
+      "chamsoc"
+    ],
+    "translation_status": "summary"
+  },
+  {
+    "id": "edu_web_niddk_care_plan",
+    "source_id": "niddk_managing_diabetes",
+    "source_name": "NIDDK",
+    "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/managing-diabetes",
+    "title": "Cần làm gì để chăm sóc bản thân khi mắc đái tháo đường?",
+    "text": "Khi tái khám, hãy hỏi bác sĩ về mục tiêu đường huyết, HbA1c, huyết áp và cholesterol phù hợp với bạn. Thống nhất lịch kiểm tra và mang theo các kết quả đã ghi để cùng bác sĩ xem lại kế hoạch chăm sóc. Nếu đang hút thuốc, hãy hỏi về cách hỗ trợ cai thuốc.",
+    "topics": [
+      "chamsoc"
+    ],
+    "translation_status": "summary"
+  },
+  {
     "id": "edu_web_test_1",
     "source_id": "edu_test",
     "source_name": "NIDDK",

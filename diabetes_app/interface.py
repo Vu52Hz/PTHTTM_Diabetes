@@ -7,7 +7,8 @@ from pathlib import Path
 import streamlit as st
 
 from .agents import CoordinatorAgent
-from .config import CLASS_LABELS, MODEL_PATH, TYPE_MODEL_PATH
+from .config import CLASS_LABELS
+from .prediction.schema import models_present
 
 ASSETS = Path(__file__).parent
 NAV = {
@@ -112,8 +113,8 @@ def header():
             coordinator = state.coordinator
             st.divider()
             st.markdown("**Trạng thái hệ thống**")
-            st.write("BRFSS · " + ("Có tệp mô hình" if MODEL_PATH.is_file() else "Chưa nạp"))
-            st.write("NHIS · " + ("Có tệp mô hình" if TYPE_MODEL_PATH.is_file() else "Chờ huấn luyện"))
+            for task, ready in models_present().items():
+                st.write(f"{task.upper()} · " + ("Có tệp mô hình" if ready else "Chưa cài ZIP"))
             st.write(f"Kho cục bộ · {len(coordinator.kb.chunks)} đoạn")
             st.caption(coordinator.kb.neo4j_status)
             st.caption(coordinator.kb.index.status)

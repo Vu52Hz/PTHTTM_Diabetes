@@ -9,12 +9,14 @@ from fastapi.testclient import TestClient
 from streamlit.testing.v1 import AppTest
 
 from diabetes_app import config
+from diabetes_app import learning as rl
 from diabetes_app.agents import CoordinatorAgent
 from diabetes_app.api import app
 from diabetes_app.knowledge.graph import NODES, edges, neighborhood
 from diabetes_app.knowledge.pdf_loader import extract_pdf_file, file_sha256
 from diabetes_app.knowledge.review import approved_pages, update
 from diabetes_app.learning import choose, learn, transition
+from diabetes_app.prediction.model_service import nhanes_features
 from diabetes_app.report import report_bytes
 
 
@@ -39,6 +41,116 @@ class Workflows(unittest.TestCase):
 
     def tearDown(self):
         self.remote.assert_not_called()
+
+    def test_nhanes_mapping_and_guards(self):
+        f = sample()
+        c = dict(pregnant=False, waist_cm=98.3, hdl_mg_dl=55, total_cholesterol_mg_dl=173)
+        h = dict(request_nhanes_model=True, already_diagnosed=False, age_years=46)
+        row = nhanes_features(f, c, h)
+        self.assertEqual(list(row), config.NHANES_FEATURES)
+        self.assertEqual(list(row.values()), [46, 0, 23.9, 98.3, 0, 0, 55, 173])
+        senior = nhanes_features({**f, "Age": 13}, c, {**h, "age_years": 87})
+        self.assertEqual(senior["Age"], 80)
+        self.assertIsNone(nhanes_features(f, c, {}))
+        for clinical, info in [
+            ({"pregnant": True}, {}),
+            ({"pregnant": None}, {}),
+            ({"a1c_percent": 6.5}, {}),
+            ({"waist_cm": None}, {}),
+            ({"hdl_mg_dl": None}, {}),
+            ({"total_cholesterol_mg_dl": 30}, {}),
+            ({}, {"already_diagnosed": True}),
+            ({}, {"already_diagnosed": None}),
+            ({}, {"request_type_model": True}),
+            ({}, {"age_years": 19}),
+            ({}, {"age_years": 67}),
+            ({}, {"known_diabetes_type": "Type 1"}),
+        ]:
+            with self.subTest(clinical=clinical, info=info), self.assertRaises(ValueError):
+                nhanes_features(f, {**c, **clinical}, {**h, **info})
+
+    def test_nhanes_api_comparison_and_measured_priority(self):
+        payload = dict(
+            features=sample(),
+            family="compare",
+            clinical=dict(pregnant=False, waist_cm=96.3, hdl_mg_dl=51, total_cholesterol_mg_dl=167),
+            type_info=dict(request_nhanes_model=True, already_diagnosed=False, age_years=46),
+        )
+
+        def predict(row, family):
+            label = int(family == "dl")
+            return dict(
+                family=family,
+                predicted_class=label,
+                predicted_label="demo",
+                model_name="test",
+                needs_review=False,
+                class_probabilities={0: 1 - label, 1: label},
+            )
+
+        with (
+            TestClient(app) as client,
+            patch("diabetes_app.agents.assessment.predict_nhanes", side_effect=predict) as run,
+        ):
+            self.assertIn("nhanes", client.get("/health").json()["models_present"])
+            data = client.post("/assess", json=payload).json()
+            self.assertEqual(set(data["comparison"]["nhanes"]), {"ml", "dl"})
+            self.assertTrue(data["nhanes_prediction"]["needs_review"])
+            self.assertTrue(any("NHANES" in c for c in data["conflicts"]))
+            self.assertEqual(data["experiments"], {})
+            self.assertTrue(all("payload" not in e for e in data["trace"]))
+            self.assertNotIn("waist_cm", self.log.read_text("utf8"))
+            self.assertEqual(run.call_count, 2)
+            run.reset_mock()
+            payload["clinical"]["a1c_percent"] = 6.9
+            data = client.post("/assess", json=payload).json()
+            self.assertIsNone(data["nhanes_prediction"])
+            self.assertIn("HbA1c", data["nhanes_skip"])
+            self.assertEqual(data["rule_status"], "flagged")
+            run.assert_not_called()
+            payload["clinical"]["hdl_mg_dl"] = -1
+            self.assertEqual(client.post("/assess", json=payload).status_code, 422)
+
+    def test_nhanes_form_and_age_report(self):
+        import pandas as pd
+
+        from diabetes_app.research import nhanes_age_recall
+
+        groups = pd.DataFrame(
+            {
+                "family": ["ml"] * 4,
+                "variable": ["Age"] * 4,
+                "group": [25, 39, 40, 80],
+                "n_1": [1, 9, 2, 2],
+                "recall_1": [1.0, 0.0, 0.5, 1.0],
+            }
+        )
+        rates = nhanes_age_recall(groups)
+        self.assertEqual(rates.loc["ml"].to_dict(), {"20–39": 0.1, "40–59": 0.5, "60+": 1.0})
+        with patch("diabetes_app.survey.models_present", return_value={"nhanes": True}):
+            ui = AppTest.from_file(str(config.PROJECT_ROOT / "app.py"), default_timeout=25).run()
+            ui.selectbox(key="Age").select(6)
+            ui.segmented_control(key="Sex").set_value(0)
+            ui.number_input(key="BMI").set_value(25.0)
+            ui.selectbox(key="Education").select(4)
+            ui.button(key="next").click().run()
+            ui.button(key="next").click().run()
+            ui.selectbox(key="pregnant").select("Không")
+            ui.selectbox(key="diagnosed").select("Không")
+            ui.number_input(key="age_years").set_value(46)
+            ui.checkbox(key="nhanes").check().run()
+            for key, value in [
+                ("waist_cm", 90.0),
+                ("hdl_mg_dl", 51.0),
+                ("total_cholesterol_mg_dl", 164.0),
+            ]:
+                ui.number_input(key=key).set_value(value)
+            ui.button(key="next").click().run()
+            self.assertFalse(ui.exception)
+            self.assertEqual(ui.session_state["clinical"]["waist_cm"], 90.0)
+            self.assertTrue(ui.session_state["type_info"]["request_nhanes_model"])
+            ui.selectbox(key="family").select("compare").run()
+            self.assertFalse(ui.checkbox(key="include_experiments").value)
 
     def test_hard_stop(self):
         with patch.object(self.agent.prediction_agent, "predict") as model:
@@ -210,6 +322,73 @@ class Workflows(unittest.TestCase):
             self.assertEqual(mask, transition(mask, action, False))
             mask = transition(mask, action, True)
         self.assertEqual(mask, 15)
+
+    def test_scheduler_rejects_premature_finish_and_unknown_sources(self):
+        fake = [{"id": "unknown", "title": "demo", "text": "fake source"}]
+        with (
+            patch.object(rl, "decide", return_value=(rl.FINISH, "Q-learning")),
+            patch.object(self.agent.kb, "search", return_value=fake),
+            patch.object(self.agent.prediction_agent, "predict", side_effect=TimeoutError) as model,
+            patch("diabetes_app.agents.coordinator.predict_diabetes_type") as type_model,
+        ):
+            response = self.agent.assess(sample(), {}, {}, family="dl")
+        model.assert_called_once_with(sample(), family="dl")
+        type_model.assert_not_called()
+        self.assertFalse(response["evidence"])
+        actions = [row["action"] for row in response["policy_steps"]]
+        self.assertEqual(actions[-1], "finish")
+        self.assertEqual(actions.count("verify"), 2)
+        self.assertIn("analyze_conflict", actions)
+        self.assertNotIn("run_ml", actions)
+        self.assertNotIn("fake source", json.dumps(response))
+        self.assertNotIn("policy_steps", self.log.read_text("utf8"))
+
+    def test_scheduler_changes_order_but_not_precedence(self):
+        def dl_first(_, s):
+            legal = rl.allowed(s)
+            return next(
+                a for a in (rl.DL, rl.SEARCH, rl.VERIFY, rl.ASK, rl.EXPAND, *legal) if a in legal
+            ), "Q-learning"
+
+        def predict(_, family):
+            return dict(
+                family=family,
+                predicted_class=int(family == "dl"),
+                predicted_label="Mẫu",
+                screening_score=0.23,
+            )
+
+        with (
+            patch.object(rl, "decide", side_effect=dl_first),
+            patch.object(self.agent.prediction_agent, "predict", side_effect=predict),
+            patch("diabetes_app.agents.coordinator.explain_screening", return_value={}),
+        ):
+            result = self.agent.assess(sample(), {}, {}, family="compare")
+        steps = result["policy_steps"]
+        self.assertEqual(steps[0]["action"], "run_dl")
+        self.assertTrue(all(r["action"] in r["allowed"] for r in steps))
+        self.assertEqual(result["prediction"]["family"], "ml")
+        self.assertTrue(any("ML và DL" in c for c in result["conflicts"]))
+        self.assertTrue(result["follow_up"])
+        self.assertLessEqual(len(steps), 12)
+        self.assertFalse(any("educate" in r["action"] for r in steps))
+
+    def test_mask_invariants_and_reproducibility(self):
+        for state, row in learn().items():
+            self.assertFalse(row.flags.writeable)
+            actions = rl.allowed(state)
+            self.assertIn(rl.decide({}, state)[0], actions)
+            if state.quiz >= 0:
+                self.assertTrue(all(rl.EDUCATE <= a < rl.FINISH for a in actions))
+            elif rl.FINISH in actions:
+                self.assertTrue(state.checked and state.verified and not state.pending)
+                self.assertFalse(state.has_model and not state.explained)
+                self.assertFalse(state.compare)
+        with self.assertRaises(ValueError):
+            rl.advance(rl.start("compare"), rl.FINISH)
+        first = rl.experiment(3, [42])
+        self.assertEqual(first, rl.experiment(3, [42]))
+        self.assertEqual(len(first), 10)
 
     def test_research_pages_and_bmi(self):
         ui = AppTest.from_file(str(config.PROJECT_ROOT / "app.py"), default_timeout=15).run()
